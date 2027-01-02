@@ -1,0 +1,14 @@
+{# The boxes of one question, with the live counter (ui.js). end: what follows each name, like ".0". #}
+{% macro limit_boxes(q, end="", pre="") %}<div class="limit"><label class="field">Limit <select name="{{ pre }}unit{{ end }}" data-unit>{% for k, name in limit_units.items() %}<option value="{{ k }}"{% if k == (q.unit or "") %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label class="field">Number <input type="text" inputmode="numeric" name="{{ pre }}most{{ end }}" value="{{ q.most or "" }}" maxlength="9" autocomplete="off" data-most></label></div>{% endmacro %}
+{% macro count_line(c, live=False) %}<p class="count {{ c.tone }}"{% if live %} data-count{% endif %}>{{ c.said }}{% if c.cut %}, {{ c.cut_said }}{% endif %}</p>{% endmacro %}
+{% macro question_boxes(q, end="") %}<div data-counted>
+  <label class="field">Question <textarea name="question{{ end }}" rows="2" maxlength="{{ longest_question }}">
+{{ q.question or "" }}</textarea></label>
+  {{ limit_boxes(q, end) }}
+  <label class="field">Answer <textarea name="answer{{ end }}" rows="5" autocomplete="off" data-answer>
+{{ q.answer or "" }}</textarea></label>
+  {{ count_line(counter(q), True) }}
+  <p class="soft">Every character counts, with spaces. A line break counts as 1; some forms count it as 2.</p>
+  <label class="tick"><input type="checkbox" name="private{{ end }}" value="yes"{% if q.private %} checked{% endif %}><span>Private <small>Hidden until you press Show, and never part of Copy for AI chat.</small></span></label>
+</div>{% endmacro %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "steps.html" import steps %}
+{% block title %}Paste your cover letter{% endblock %}
+{% block main %}
+{% if job %}{{ steps(7, job) }}{% endif %}
+<p><a class="back" href="{{ base }}/own-letter">{{ icon("back") }}The request</a></p>
+<div class="title"><div><h1>Paste your cover letter</h1>
+  <p class="soft">2 of 2: the letter. It gets the same header as your resume, today's date and your name, and is fitted to one page.</p></div></div>
+{% if r.status != "verified" %}<section class="sheet failed" role="alert"><p><b>{{ warning }}</b></p></section>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<div class="ticks"><section class="sheet"><p>It starts with <b>{{ greeting }}</b></p>{% set say = "Make the letter" %}{% include "convert_form.html" %}</section></div>
+<p class="soft">Nothing is sent anywhere, and no AI is asked. The letter is not checked against your master, so read it before you use it. It is saved with run {{ r.id }}.</p>
+{% endblock %}

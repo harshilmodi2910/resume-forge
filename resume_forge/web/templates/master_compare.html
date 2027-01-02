@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% import "master_parts.html" as part with context %}
+{% block title %}{{ heading }}{% endblock %}
+{% block main %}
+<p><a class="back" href="/master">{{ icon("back") }}Master resume</a></p>
+<div class="title"><h1>{{ heading }}</h1></div>
+{% if use %}<section class="sheet"><p>{% if changed %}The differences are below. {% endif %}It is saved as a new version with the same text. No version is removed.</p>
+  <form method="post" action="/master/versions/{{ use }}/use" class="actions" data-once><input type="hidden" name="sure" value="yes">
+    <button data-doing="Saving" class="primary">Use version {{ use }}</button><a class="button" href="/master">Cancel</a></form></section>{% endif %}
+<section class="sheet" aria-label="Differences">{% if changed %}{{ part.differences(changed) }}{% else %}<p>No differences.</p>{% endif %}</section>
+{% endblock %}

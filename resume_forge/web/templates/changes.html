@@ -1,0 +1,14 @@
+{# Every shown bullet with what happened to it in the margin. Needs: changes, margin, diff_words; fixed is optional. #}
+{% for title, rows in changes %}
+<h3>{{ title }}</h3>
+<ul class="proof">
+  {% for b in rows %}
+  <li class="{{ b.action }}">
+    <div class="margin"><span>{{ margin.get(b.action, b.action) }}</span>{% if b.merged_from %}<small>from {{ b.merged_from|join(", ") }}</small>{% endif %}</div>
+    <div><p>{% if b.text == b.master %}{{ b.text }}{% else %}{% for kind, words in diff_words(b.master, b.text) %}{% if kind == "removed" %}<del>{{ words }}</del>{% elif kind == "added" %}<ins>{{ words }}</ins>{% else %}{{ words }}{% endif %} {% endfor %}{% endif %}</p>
+    {% if fixed and fixed.get(b.id) %}<small>Fixed: {{ fixed[b.id]|join("; ") }}</small>{% endif %}
+    {% if b.critic %}<small>Critic: {{ b.critic }}</small>{% endif %}</div>
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}

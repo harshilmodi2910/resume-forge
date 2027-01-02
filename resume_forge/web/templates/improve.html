@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "steps.html" import steps %}
+{% block title %}Improve{% endblock %}
+{% macro words(old, new, side) %}{% for kind, text in diff_words(old, new) %}{% if kind == "same" %}{{ text }} {% elif kind == side %}{% if side == "removed" %}<del>{{ text }}</del>{% else %}<ins>{{ text }}</ins>{% endif %} {% endif %}{% endfor %}{% endmacro %}
+{% block main %}
+{{ steps(5, job) }}
+<div class="title"><div><h1>Improve</h1><p class="soft">{{ job.name }}</p></div></div>
+{% if not loop %}
+<div class="ticks"><section class="sheet"><h2>Skipped</h2><p>{{ job.skipped }}</p></section></div>
+{% else %}
+{% set kept = loop.kept() %}
+<div class="ticks"><section class="scores" aria-label="Scores before and after">
+  <div><h2>Resume quality</h2><p class="figure">{{ loop.start_score|score }}{% if loop.end_score != loop.start_score %} <span class="unseen">to</span>{{ icon("next") }} {{ loop.end_score|score }}{% endif %}</p><p class="soft">Target {{ loop.target|score }}</p></div>
+  {% if loop.start_match is not none %}<div><h2>Job match</h2><p class="figure">{{ loop.start_match|score }}{% if loop.end_match != loop.start_match %} <span class="unseen">to</span>{{ icon("next") }} {{ loop.end_match|score }}{% endif %}</p><p class="soft">Never allowed to fall</p></div>{% endif %}
+</section></div>
+{% for n in notes %}<p class="error" role="alert">{{ n|linked }}</p>{% endfor %}
+<section class="sheet"><h2>Changed lines ({{ kept|length }})</h2>
+  {% for c in kept %}
+  <h3>{{ c.label }}</h3>
+  <ul class="proof">
+    <li><div class="margin"><span>Was</span></div><p>{{ words(c.old, c.new, "removed") }}</p></li>
+    <li class="improved"><div class="margin"><span>Now</span></div><p>{{ words(c.old, c.new, "added") }}</p></li>
+    <li><div class="margin"><span>Fixed</span></div><p>{{ c.fixed|join("; ") or "See the scores" }} <small>+{{ c.gain|score }} point{{ "s" if c.gain != 1 }}, reworded by {{ "the AI" if c.by == "AI" else "code" }}</small></p></li>
+  </ul>
+  {% else %}<p>Nothing was changed.</p>{% endfor %}
+  {% if kept %}<p class="soft">Consider updating your master with the new wording.</p>{% endif %}
+</section>
+{% if dropped %}
+<section class="sheet"><h2>Lines not kept ({{ dropped|length }})</h2>
+  {% for label, text, why in dropped %}
+  <h3>{{ label }}</h3>
+  <ul class="proof">
+    <li><div class="margin"><span>Tried</span></div><p>{{ text }}</p></li>
+    <li><div class="margin"><span>Reason</span></div><p>{{ why|plain }}</p></li>
+  </ul>
+  {% endfor %}
+</section>
+{% endif %}
+{% endif %}
+<p class="soft">Saved in History as run {{ job.run.recorded }}.{% if job.letter %} <a href="{{ job.url }}/messages/{{ job.letter }}">Your cover letter</a> is saved with it.{% elif job.no_letter %} {{ job.no_letter }}{% endif %}</p>
+<p class="actions"><a class="button" href="{{ job.url }}/score">{{ icon("back") }}Back to Score</a>
+  <a class="button primary" href="{{ job.url }}/review">Continue to Review{{ icon("next") }}</a></p>
+{% endblock %}

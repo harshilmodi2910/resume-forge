@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Delete run {{ r.id }}{% endblock %}
+{# The script shows this part as a dialog on the run's page. Without it, this is a page of its own. #}
+{% block main %}
+<div id="ask" class="ask">
+<h1 id="ask-title">Delete run {{ r.id }}?</h1>
+{% if changed %}<p class="error" role="alert">This run changed after the list was shown. Look at it again.</p>{% endif %}
+{% if r.status_log %}{% set last = r.status_log[-1] %}<p class="marked">{{ icon("warn") }}<span>This run is marked {{ last.status|capitalize }} ({{ last.date }}). Deleting it removes that record.</span></p>{% endif %}
+<div class="sheet"><h2>What goes</h2>
+<ul class="goes">{% for x in goes %}<li>{{ x|wrapping }}</li>{% endfor %}</ul>
+<h2>What stays</h2>
+<ul>{% for x in stays %}<li>{{ x|wrapping }}</li>{% endfor %}</ul>
+<p>This can't be undone{% if backups %}, except by restoring a backup made before{% endif %}.</p>
+<form class="actions" method="post" action="/runs/{{ r.id }}/delete" data-once>
+  <input type="hidden" name="seen" value="{{ seen }}">
+  <a class="button primary" href="/runs/{{ r.id }}" data-close>{{ icon("back") }}Keep this run</a><button data-doing="Deleting" class="danger">{{ icon("remove") }}Delete it</button></form>
+</div></div>
+{% endblock %}

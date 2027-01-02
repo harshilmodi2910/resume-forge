@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon, verdict %}
+{% from "question_fields.html" import question_boxes with context %}
+{% block title %}Answers from AI chat{% endblock %}
+{% block main %}
+<p><a class="back" href="{{ back }}">{{ icon("back") }}Back to the entry</a></p>
+<div class="title"><div><h1>Answers from AI chat</h1>
+  {% if rows %}<p class="soft">{{ rows|length }} answer{{ "" if rows|length == 1 else "s" }} found. Check them, then save. Nothing is saved yet.</p>{% endif %}</div></div>
+{% if error %}<p class="error" role="alert">{{ error }}{% if rows %} Nothing was saved yet.{% endif %}</p>{% endif %}
+{% if rows %}<form method="post" action="/questions/{{ key }}/paste/save" data-once data-dirty="yes">
+  {% for x in rows %}{% set n = loop.index0 %}<section class="sheet questions" aria-labelledby="found-{{ n }}"><h2 id="found-{{ n }}">Answer {{ x.number }}</h2>
+    <input type="hidden" name="id.{{ n }}" value="{{ x.id }}"><input type="hidden" name="old.{{ n }}" value="{{ "yes" if x.old else "" }}">
+    {% if x.to %}<p>{{ verdict("warn", "This replaces the answer you saved for this question") if x.old else "It goes to the question you saved." }}</p>{% endif %}
+    {% if x.note %}<p>{{ verdict("warn", x.note) }}</p>{% endif %}
+    <label class="tick"><input type="checkbox" name="use.{{ n }}" value="yes"{% if x.use %} checked{% endif %}><span>Save this one</span></label>
+    {{ question_boxes(x, "." ~ n) }}</section>{% endfor %}
+  <p class="actions"><button class="primary" data-doing="Saving">{{ icon("pass") }}Save the ticked answers</button> <a class="button" href="{{ back }}">Don't save</a></p></form>
+{% else %}<form class="sheet questions" method="post" action="/questions/{{ key }}/paste" data-once>
+  <label class="field">The numbered list of answers <textarea name="text" rows="16">
+{{ text }}</textarea></label>
+  <p class="soft">Each answer needs its number at the start of a line, and its text in a code block of its own.</p>
+  <p class="actions"><button class="primary" data-doing="Reading">{{ icon("paste") }}Try again</button></p></form>{% endif %}
+{% endblock %}

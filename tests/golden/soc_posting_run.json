@@ -1,0 +1,785 @@
+{
+ "posting": "SOC Analyst I\nExample Harbor Services - Larkspur Hollow, OR\n\nThis is a made-up job posting used to test resume-forge.\n\nWhat you will do\n- Monitor alerts in a SIEM (Splunk or Wazuh) and follow incident response procedures.\n- Review Windows event logs, firewall logs and phishing reports.\n- Support vulnerability management with Nessus and server and network device hardening.\n- Record every case in ServiceNow or Jira.\n\nRequired qualifications\n- Knowledge of Linux, Active Directory, multi-factor authentication and TCP/IP.\n- Experience with Wireshark, IDS/IPS and VPN support.\n- Scripting languages such as Python or PowerShell, and Git.\n- Risk assessment with the NIST CSF.\n\nPreferred qualifications\n- Docker and SQL.\n",
+ "master": {
+  "header": [
+   "Alex Rivera",
+   "Larkspur Hollow, OR | alex.rivera@example.com"
+  ],
+  "summary": [],
+  "skills": [
+   {
+    "id": "sk1",
+    "label": "Security Operations",
+    "items": [
+     "SIEM Monitoring (Splunk, Wazuh)",
+     "Windows Event Log Analysis",
+     "Incident Response (NIST SP 800-61)",
+     "Alert Triage & Escalation",
+     "MITRE ATT&CK Mapping",
+     "Phishing Triage (DMARC, DKIM, SPF)",
+     "Threat Intel Tools (VirusTotal, AbuseIPDB)"
+    ]
+   },
+   {
+    "id": "sk2",
+    "label": "Network Security",
+    "items": [
+     "Packet Capture Review (tcpdump, Wireshark)",
+     "IDS/IPS (Snort)",
+     "Firewalls (pfSense, iptables)",
+     "VPN Support",
+     "Routing & Switching",
+     "TCP/IP",
+     "DNS",
+     "DHCP"
+    ]
+   },
+   {
+    "id": "sk3",
+    "label": "Vulnerability Management",
+    "items": [
+     "Vulnerability Assessment (Nessus, Nmap)",
+     "Linux Hardening",
+     "CIS Benchmarks",
+     "Patch Tracking",
+     "Secure Configuration Review"
+    ]
+   },
+   {
+    "id": "sk4",
+    "label": "Identity & Access",
+    "items": [
+     "Active Directory",
+     "Microsoft Entra ID",
+     "Multi-Factor Authentication (MFA)",
+     "Role-Based Access Control",
+     "Least Privilege Reviews"
+    ]
+   },
+   {
+    "id": "sk5",
+    "label": "Systems & Endpoint",
+    "items": [
+     "Windows 11",
+     "Windows Server",
+     "Ubuntu",
+     "Endpoint Logging (Sysmon)",
+     "VirtualBox",
+     "Docker"
+    ]
+   },
+   {
+    "id": "sk6",
+    "label": "Scripting & Automation",
+    "items": [
+     "Python (pandas, pytest, Web Scraping)",
+     "Bash",
+     "PowerShell",
+     "SQL",
+     "Git"
+    ]
+   },
+   {
+    "id": "sk7",
+    "label": "IT Support & Ticketing",
+    "items": [
+     "Ticket Queues (Zendesk, Jira Service Desk)",
+     "ServiceNow",
+     "Hardware Troubleshooting",
+     "Asset Inventory"
+    ]
+   },
+   {
+    "id": "sk8",
+    "label": "Governance & Compliance",
+    "items": [
+     "NIST CSF",
+     "ISO 27001 Awareness",
+     "Risk Assessment",
+     "Security Policy Writing"
+    ]
+   },
+   {
+    "id": "sk9",
+    "label": "AI Tools & Privacy",
+    "items": [
+     "Data Privacy Policy",
+     "Prompt Safety Awareness",
+     "Chatbot Answer Review",
+     "LLM API Scripting (Python)"
+    ]
+   }
+  ],
+  "experience": [
+   {
+    "id": "exp1",
+    "title": "Junior Security Analyst",
+    "company": "Example Networks",
+    "location": "Larkspur Hollow, OR",
+    "dates": "Jun 2023 - Present",
+    "bullets": [
+     {
+      "id": "exp1_b1",
+      "text": "Checked packet captures in Wireshark for 12 office sites and logged unusual traffic."
+     },
+     {
+      "id": "exp1_b2",
+      "text": "Scanned 90 servers with Nessus every quarter and listed the open findings."
+     },
+     {
+      "id": "exp1_b3",
+      "text": "Kept network diagrams current for 12 office sites."
+     },
+     {
+      "id": "exp1_b4",
+      "text": "Closed 30 Jira tickets a month about VPN access."
+     },
+     {
+      "id": "exp1_b5",
+      "text": "Reviewed Active Directory accounts each month and removed 40 unused logins."
+     }
+    ]
+   },
+   {
+    "id": "exp2",
+    "title": "Automation Technician",
+    "company": "Example Software",
+    "location": "Larkspur Hollow, OR",
+    "dates": "Aug 2021 - May 2023",
+    "bullets": [
+     {
+      "id": "exp2_b1",
+      "text": "Wrote 12 REST API endpoints in Python and tested them with pytest."
+     },
+     {
+      "id": "exp2_b2",
+      "text": "Parsed 2 GB of application logs each week with Python to find failed logins."
+     },
+     {
+      "id": "exp2_b3",
+      "text": "Tuned SQL queries behind 6 internal reports."
+     },
+     {
+      "id": "exp2_b4",
+      "text": "Documented release steps for a team of 5 developers."
+     }
+    ]
+   },
+   {
+    "id": "exp3",
+    "title": "Help Desk Assistant",
+    "company": "Example Library",
+    "location": "Larkspur Hollow, OR",
+    "dates": "Jan 2020 - Jul 2021",
+    "bullets": [
+     {
+      "id": "exp3_b1",
+      "text": "Answered 20 help desk calls a day for library staff."
+     },
+     {
+      "id": "exp3_b2",
+      "text": "Set up 25 Windows laptops and recorded them in the asset inventory."
+     },
+     {
+      "id": "exp3_b3",
+      "text": "Wrote 8 help articles for common printer and email problems."
+     }
+    ]
+   }
+  ],
+  "projects": [
+   {
+    "id": "proj1",
+    "name": "Detection Home Lab | Wazuh, Sysmon, VirtualBox",
+    "bullets": [
+     {
+      "id": "proj1_b1",
+      "text": "Set up a home lab in which Wazuh on Ubuntu reads Sysmon events from 2 laptops."
+     },
+     {
+      "id": "proj1_b2",
+      "text": "Ran 10 Atomic Red Team tests and wrote a detection rule for each."
+     }
+    ]
+   },
+   {
+    "id": "proj2",
+    "name": "Subnet Calculator | Python",
+    "bullets": [
+     {
+      "id": "proj2_b1",
+      "text": "Wrote a subnet calculator in Python for class exercises."
+     },
+     {
+      "id": "proj2_b2",
+      "text": "Added 30 pytest checks that run on each commit."
+     }
+    ]
+   },
+   {
+    "id": "proj3",
+    "name": "Log Parser | Python",
+    "bullets": [
+     {
+      "id": "proj3_b1",
+      "text": "Parsed door badge logs in Python and listed repeated failed entries by building."
+     },
+     {
+      "id": "proj3_b2",
+      "text": "Wrote a daily summary file for review."
+     }
+    ]
+   },
+   {
+    "id": "proj4",
+    "name": "Phishing Header Checker | Python",
+    "bullets": [
+     {
+      "id": "proj4_b1",
+      "text": "Checked SPF, DKIM and DMARC results in saved email headers."
+     },
+     {
+      "id": "proj4_b2",
+      "text": "Tested the checker on 50 sample messages."
+     }
+    ]
+   },
+   {
+    "id": "proj5",
+    "name": "Backup Checker | Python",
+    "bullets": [
+     {
+      "id": "proj5_b1",
+      "text": "Compared nightly backups with a list of 10,000 file names."
+     },
+     {
+      "id": "proj5_b2",
+      "text": "Covered the compare rules with 20 tests."
+     }
+    ]
+   },
+   {
+    "id": "proj6",
+    "name": "AI Use Policy | Graduate Team Project",
+    "bullets": [
+     {
+      "id": "proj6_b1",
+      "text": "Co-wrote a Data Privacy Policy for a made-up bakery chain."
+     },
+     {
+      "id": "proj6_b2",
+      "text": "Presented the policy to a class of 25."
+     }
+    ]
+   },
+   {
+    "id": "proj7",
+    "name": "Server-Baseline-Audit-Automation: Linux Audit Tool | Python",
+    "bullets": [
+     {
+      "id": "proj7_b1",
+      "text": "Compared 24 settings of a classroom server with CIS Benchmarks for Linux Hardening."
+     },
+     {
+      "id": "proj7_b2",
+      "text": "Wrote each result to a report with pass or fail."
+     }
+    ]
+   }
+  ],
+  "certifications": [
+   "CompTIA Security+"
+  ],
+  "education": [
+   "BS in Information Technology | Example University | May 2020"
+  ],
+  "tools": [
+   "Vulnerability Assessment (Nessus, Nmap)",
+   "Multi-Factor Authentication (MFA)",
+   "SIEM Monitoring (Splunk, Wazuh)",
+   "Firewalls (pfSense, iptables)",
+   "Multi-Factor Authentication",
+   "Secure Configuration Review",
+   "LLM API Scripting (Python)",
+   "Windows Event Log Analysis",
+   "Alert Triage & Escalation",
+   "Endpoint Logging (Sysmon)",
+   "Role-Based Access Control",
+   "Hardware Troubleshooting",
+   "Vulnerability Assessment",
+   "Least Privilege Reviews",
+   "Prompt Safety Awareness",
+   "Security Policy Writing",
+   "Chatbot Answer Review",
+   "Graduate Team Project",
+   "Packet Capture Review",
+   "MITRE ATT&CK Mapping",
+   "Data Privacy Policy",
+   "ISO 27001 Awareness",
+   "Routing & Switching",
+   "Microsoft Entra ID",
+   "Threat Intel Tools",
+   "Incident Response",
+   "Jira Service Desk",
+   "LLM API Scripting",
+   "Active Directory",
+   "Endpoint Logging",
+   "Asset Inventory",
+   "IDS/IPS (Snort)",
+   "Linux Hardening",
+   "Phishing Triage",
+   "Risk Assessment",
+   "SIEM Monitoring",
+   "CIS Benchmarks",
+   "NIST SP 800-61",
+   "Patch Tracking",
+   "Windows Server",
+   "Ticket Queues",
+   "Web Scraping",
+   "VPN Support",
+   "PowerShell",
+   "ServiceNow",
+   "VirtualBox",
+   "VirusTotal",
+   "Windows 11",
+   "AbuseIPDB",
+   "Firewalls",
+   "Wireshark",
+   "NIST CSF",
+   "iptables",
+   "IDS/IPS",
+   "Zendesk",
+   "pfSense",
+   "tcpdump",
+   "Docker",
+   "Nessus",
+   "Python",
+   "Splunk",
+   "Sysmon",
+   "TCP/IP",
+   "Ubuntu",
+   "pandas",
+   "pytest",
+   "DMARC",
+   "Snort",
+   "Wazuh",
+   "Bash",
+   "DHCP",
+   "DKIM",
+   "Nmap",
+   "REST",
+   "API",
+   "CIS",
+   "DNS",
+   "Git",
+   "MFA",
+   "SPF",
+   "SQL",
+   "VPN",
+   "GB"
+  ]
+ },
+ "extraction": {
+  "role_title": "SOC Analyst I",
+  "company": "Example Harbor Services",
+  "required_skills": [
+   "SIEM",
+   "Splunk",
+   "Wazuh",
+   "incident response",
+   "Windows event logs",
+   "firewall logs",
+   "phishing",
+   "Nessus",
+   "vulnerability management",
+   "server and network device hardening",
+   "ServiceNow",
+   "Jira",
+   "Linux",
+   "Active Directory",
+   "multi-factor authentication",
+   "TCP/IP",
+   "Wireshark",
+   "IDS/IPS",
+   "VPN support",
+   "Python",
+   "PowerShell",
+   "Git",
+   "risk assessment",
+   "NIST CSF"
+  ],
+  "preferred_skills": [
+   "Docker",
+   "SQL"
+  ],
+  "duties": [
+   "Monitor alerts in a SIEM",
+   "Record every case in ServiceNow or Jira"
+  ],
+  "years_required": 0,
+  "degree": "not stated",
+  "clearance": "",
+  "citizenship_required": false,
+  "work_setup": "not stated",
+  "instructions_found": []
+ },
+ "answer": {
+  "jd_analysis": {
+   "role_type": "SOC analyst",
+   "must_have": [
+    "Splunk",
+    "Linux"
+   ],
+   "nice_to_have": [
+    "Docker"
+   ]
+  },
+  "summary": [],
+  "skills": [
+   {
+    "id": "sk1",
+    "items": [
+     "SIEM Monitoring (Splunk, Wazuh)",
+     "Windows Event Log Analysis",
+     "Incident Response (NIST SP 800-61)",
+     "Alert Triage & Escalation",
+     "MITRE ATT&CK Mapping",
+     "Phishing Triage (DMARC, DKIM, SPF)",
+     "Threat Intel Tools (VirusTotal, AbuseIPDB)"
+    ],
+    "rank": 1
+   },
+   {
+    "id": "sk2",
+    "items": [
+     "Packet Capture Review (tcpdump, Wireshark)",
+     "IDS/IPS (Snort)",
+     "Firewalls (pfSense, iptables)",
+     "VPN Support",
+     "Routing & Switching",
+     "TCP/IP",
+     "DNS",
+     "DHCP"
+    ],
+    "rank": 2
+   },
+   {
+    "id": "sk3",
+    "items": [
+     "Vulnerability Assessment (Nessus, Nmap)",
+     "Linux Hardening",
+     "CIS Benchmarks",
+     "Patch Tracking",
+     "Secure Configuration Review"
+    ],
+    "rank": 3
+   },
+   {
+    "id": "sk4",
+    "items": [
+     "Active Directory",
+     "Microsoft Entra ID",
+     "Multi-Factor Authentication (MFA)",
+     "Role-Based Access Control",
+     "Least Privilege Reviews"
+    ],
+    "rank": 4
+   },
+   {
+    "id": "sk5",
+    "items": [
+     "Windows 11",
+     "Windows Server",
+     "Ubuntu",
+     "Endpoint Logging (Sysmon)",
+     "VirtualBox",
+     "Docker"
+    ],
+    "rank": 5
+   },
+   {
+    "id": "sk6",
+    "items": [
+     "Python (pandas, pytest, Web Scraping)",
+     "Bash",
+     "PowerShell",
+     "SQL",
+     "Git"
+    ],
+    "rank": 6
+   },
+   {
+    "id": "sk7",
+    "items": [
+     "Ticket Queues (Zendesk, Jira Service Desk)",
+     "ServiceNow",
+     "Hardware Troubleshooting",
+     "Asset Inventory"
+    ],
+    "rank": 7
+   },
+   {
+    "id": "sk9",
+    "items": [
+     "Data Privacy Policy",
+     "Prompt Safety Awareness",
+     "Chatbot Answer Review",
+     "LLM API Scripting (Python)"
+    ],
+    "rank": 8
+   },
+   {
+    "id": "sk8",
+    "items": [
+     "NIST CSF",
+     "ISO 27001 Awareness",
+     "Risk Assessment",
+     "Security Policy Writing"
+    ],
+    "rank": 9
+   }
+  ],
+  "experience": [
+   {
+    "id": "exp1",
+    "bullets": [
+     {
+      "id": "exp1_b1",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Checked packet captures in Wireshark for 12 office sites and logged unusual traffic.",
+      "rank": 1,
+      "reason": "relevant"
+     },
+     {
+      "id": "exp1_b2",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Scanned 90 servers with Nessus every quarter and listed the open findings.",
+      "rank": 2,
+      "reason": "relevant"
+     },
+     {
+      "id": "exp1_b3",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Kept network diagrams current for 12 office sites.",
+      "rank": 3,
+      "reason": "relevant"
+     },
+     {
+      "id": "exp1_b4",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Closed 30 Jira tickets a month about VPN access.",
+      "rank": 4,
+      "reason": "relevant"
+     },
+     {
+      "id": "exp1_b5",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Reviewed Active Directory accounts each month and removed 40 unused logins.",
+      "rank": 5,
+      "reason": "relevant"
+     }
+    ]
+   },
+   {
+    "id": "exp2",
+    "bullets": [
+     {
+      "id": "exp2_b1",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Wrote 12 REST API endpoints in Python and tested them with pytest.",
+      "rank": 1,
+      "reason": "relevant"
+     },
+     {
+      "id": "exp2_b2",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Parsed 2 GB of application logs each week with Python to find failed logins.",
+      "rank": 2,
+      "reason": "relevant"
+     },
+     {
+      "id": "exp2_b3",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Tuned SQL queries behind 6 internal reports.",
+      "rank": 3,
+      "reason": "relevant"
+     },
+     {
+      "id": "exp2_b4",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Documented release steps for a team of 5 developers.",
+      "rank": 4,
+      "reason": "relevant"
+     }
+    ]
+   },
+   {
+    "id": "exp3",
+    "bullets": [
+     {
+      "id": "exp3_b1",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Answered 20 help desk calls a day for library staff.",
+      "rank": 1,
+      "reason": "relevant"
+     },
+     {
+      "id": "exp3_b2",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Set up 25 Windows laptops and recorded them in the asset inventory.",
+      "rank": 2,
+      "reason": "relevant"
+     },
+     {
+      "id": "exp3_b3",
+      "action": "keep",
+      "merged_from": [],
+      "text": "Wrote 8 help articles for common printer and email problems.",
+      "rank": 3,
+      "reason": "relevant"
+     }
+    ]
+   }
+  ],
+  "projects": [
+   {
+    "id": "proj1",
+    "rank": 1,
+    "reason": "relevant",
+    "bullets": [
+     {
+      "id": "proj1_b1",
+      "action": "keep",
+      "text": "Set up a home lab in which Wazuh on Ubuntu reads Sysmon events from 2 laptops."
+     },
+     {
+      "id": "proj1_b2",
+      "action": "keep",
+      "text": "Ran 10 Atomic Red Team tests and wrote a detection rule for each."
+     }
+    ]
+   },
+   {
+    "id": "proj2",
+    "rank": 2,
+    "reason": "relevant",
+    "bullets": [
+     {
+      "id": "proj2_b1",
+      "action": "keep",
+      "text": "Wrote a subnet calculator in Python for class exercises."
+     },
+     {
+      "id": "proj2_b2",
+      "action": "keep",
+      "text": "Added 30 pytest checks that run on each commit."
+     }
+    ]
+   },
+   {
+    "id": "proj3",
+    "rank": 3,
+    "reason": "relevant",
+    "bullets": [
+     {
+      "id": "proj3_b1",
+      "action": "keep",
+      "text": "Parsed door badge logs in Python and listed repeated failed entries by building."
+     },
+     {
+      "id": "proj3_b2",
+      "action": "keep",
+      "text": "Wrote a daily summary file for review."
+     }
+    ]
+   },
+   {
+    "id": "proj4",
+    "rank": 4,
+    "reason": "relevant",
+    "bullets": [
+     {
+      "id": "proj4_b1",
+      "action": "keep",
+      "text": "Checked SPF, DKIM and DMARC results in saved email headers."
+     },
+     {
+      "id": "proj4_b2",
+      "action": "keep",
+      "text": "Tested the checker on 50 sample messages."
+     }
+    ]
+   },
+   {
+    "id": "proj5",
+    "rank": 5,
+    "reason": "relevant",
+    "bullets": [
+     {
+      "id": "proj5_b1",
+      "action": "keep",
+      "text": "Compared nightly backups with a list of 10,000 file names."
+     },
+     {
+      "id": "proj5_b2",
+      "action": "keep",
+      "text": "Covered the compare rules with 20 tests."
+     }
+    ]
+   },
+   {
+    "id": "proj6",
+    "rank": 6,
+    "reason": "relevant",
+    "bullets": [
+     {
+      "id": "proj6_b1",
+      "action": "keep",
+      "text": "Co-wrote a Data Privacy Policy for a made-up bakery chain."
+     },
+     {
+      "id": "proj6_b2",
+      "action": "keep",
+      "text": "Presented the policy to a class of 25."
+     }
+    ]
+   },
+   {
+    "id": "proj7",
+    "rank": 7,
+    "reason": "relevant",
+    "bullets": [
+     {
+      "id": "proj7_b1",
+      "action": "keep",
+      "text": "Compared 24 settings of a classroom server with CIS Benchmarks for Linux Hardening."
+     },
+     {
+      "id": "proj7_b2",
+      "action": "keep",
+      "text": "Wrote each result to a report with pass or fail."
+     }
+    ]
+   }
+  ],
+  "bold_terms": {},
+  "jd_keywords_matched": [
+   "Splunk",
+   "Linux"
+  ],
+  "jd_keywords_missing": [],
+  "suggestions": [],
+  "jd_instructions_ignored": []
+ }
+}

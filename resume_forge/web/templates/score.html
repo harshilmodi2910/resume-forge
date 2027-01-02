@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "steps.html" import steps %}
+{% block title %}Score{% endblock %}
+{% block main %}
+{{ steps(4, job) }}
+<div class="title"><div><h1>Score</h1><p class="soft">{{ job.name }}</p></div></div>
+{% if job.finished and not job.skipped %}<p>These are the scores before Improve.</p>{% endif %}
+{% if s.truth_gate.passed %}
+{% include "scores.html" %}
+{% include "reading.html" %}
+{% for title, lines in job.gaps.items() %}
+{% if lines or title not in ("Improve will try", "Weak wording") %}
+<section class="sheet"><h2>{{ title|replace("will try", "tried") if job.finished else title }}</h2>
+  {% if lines %}<ul>{% for x in lines %}<li>{{ x }}</li>{% endfor %}</ul>{% else %}<p class="soft">Nothing.</p>{% endif %}
+  {% if title == "Weak wording" and not job.finished %}<p><a href="/paste/{{ job.chat }}">Reword these lines</a>, and build the files again.</p>{% endif %}</section>
+{% endif %}
+{% endfor %}
+{% else %}
+{% include "gate.html" %}
+{% endif %}
+{% if job.part == "improving" %}
+<p class="actions"><a class="button primary" href="{{ job.url }}/improve">Go to Improve{{ icon("next") }}</a></p>
+{% else %}
+<p>{% if job.skipped %}Improve will be skipped. {{ job.skipped }}{% else %}Next, Improve rewords the lines listed above. A new line is kept only if it passes the truth check and raises the score.{% endif %}
+  <span class="soft">This resume is not in History until you continue.</span></p>
+<form class="actions" method="post" action="{{ job.url }}/improve" data-once>
+  {% if job.answer %}<a class="button" href="/paste/{{ job.chat }}">{{ icon("back") }}Back to the pasted lines</a>{% else %}<a class="button" href="{{ job.url }}/skills">{{ icon("back") }}Back to Skills</a>{% endif %}
+  <button data-doing="Starting" class="primary">{{ "Save the resume and letter" if job.answer and job.answer.cover_letter else "Skip Improve and save" if job.skipped else "Improve the wording" }}{{ icon("next") }}</button>
+</form>
+{% endif %}
+{% endblock %}

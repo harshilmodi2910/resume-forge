@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Answer bank{% endblock %}
+{% macro copy_button(answer) %}{% if answer %}<button type="button" class="copy" hidden><span><span class="before">{{ icon("copy") }}Copy</span><span class="after">{{ icon("pass") }}Copied</span></span></button><span class="unseen" role="status"></span>{% endif %}{% endmacro %}
+{% macro boxes_of(name, note_name, label, x) %}<label class="field">{{ label }} <textarea name="{{ name }}" rows="1" maxlength="{{ longest }}" autocomplete="off" data-copy>
+{{ x.answer }}</textarea></label>
+    <label class="field">Note (optional) <input name="{{ note_name }}" value="{{ x.note }}" maxlength="{{ longest }}" autocomplete="off"></label>{% endmacro %}
+{% block main %}
+<div class="title main"><div><h1>Answer bank</h1>
+  <p class="soft">Answers you reuse on every application. They stay in answers.yaml on this computer, and are never sent to an AI.</p></div></div>
+{% if saved %}<p class="notice" role="status">{{ saved }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if problem %}<section class="sheet failed" role="alert"><h2>The file can't be used</h2><p>{{ problem }}</p></section>{% else %}
+<form class="bank" method="post" action="/answers" data-once><input type="hidden" name="seen" value="{{ seen }}">
+{% for group, rows in groups if group != "Private" %}<section class="sheet" aria-labelledby="group-{{ loop.index }}"><h2 id="group-{{ loop.index }}">{{ group }}</h2>
+  {% if beside.get(group) %}<div class="compare"><p class="soft">{{ {"Experience": "Your job dates, from your master:", "Links": "The links on your master:"}.get(group, "Your profile settings:") }}</p>
+    <ul>{% for x in beside[group] %}<li>{{ x|wrapping }}</li>{% endfor %}</ul>{% if group == "Relocation and work setup" %}<p><a href="/settings/profile">Change your profile</a></p>{% endif %}</div>{% endif %}
+  {% for id, label in rows %}<div class="copying one-answer">{{ boxes_of(id, id ~ ".note", label, bank.fields[id]) }}<div>{{ copy_button(bank.fields[id].answer) }}</div></div>{% endfor %}</section>{% endfor %}
+<section class="sheet" aria-labelledby="school"><h2 id="school">Education and certifications</h2>
+  {% if has_master %}<p class="soft">Read from your master, so they can't be changed here. <a href="/master/edit">Edit your master</a></p>
+  {% for x in education + certifications %}<div class="copying read-only"><p class="copy-text" data-copy>{{ x }}</p><div>{{ copy_button(x) }}</div></div>{% endfor %}
+  {% if not education and not certifications %}<p>Your master has none.</p>{% endif %}
+  {% else %}<p>Upload your resume on the <a href="/master">Master page</a> to see them.</p>{% endif %}</section>
+<section class="sheet" aria-labelledby="private"><h2 id="private">Private</h2>
+  <p class="soft">Hidden until you press Show. They are never sent to an AI, never part of Copy for AI chat, and never written to a log.</p>
+  {% for group, rows in groups if group == "Private" %}{% for id, label in rows %}<div class="copying one-answer private-answer"><h3>{{ icon("lock") }}{{ label }} <span class="pill">Private</span></h3>
+    <details><summary>{{ "Show" if bank.fields[id].answer or bank.fields[id].note else "Fill in" }}<span class="unseen"> {{ label }}</span></summary>{{ boxes_of(id, id ~ ".note", label, bank.fields[id]) }}</details><div>{{ copy_button(bank.fields[id].answer) }}</div></div>{% endfor %}{% endfor %}</section>
+<section class="sheet" aria-labelledby="own"><h2 id="own">Your own answers</h2>
+  {% macro own_boxes(n, x) %}<label class="field">Label <input name="extra_label" value="{{ x.label }}" maxlength="200" autocomplete="off"></label>
+    {{ boxes_of("extra_answer", "extra_note", "Answer", x) }}
+    <label class="tick"><input type="checkbox" name="extra_private" value="{{ n }}"{% if x.private %} checked{% endif %}><span>Private</span></label>{% endmacro %}
+  {% for x in bank.extra %}{% set n = loop.index0 %}<div class="copying one-answer{{ " private-answer" if x.private }}"><h3>{% if x.private %}{{ icon("lock") }}{% endif %}{{ x.label|wrapping }}{% if x.private %} <span class="pill">Private</span>{% endif %}</h3>
+    {% if x.private %}<details><summary>Show<span class="unseen"> {{ x.label }}</span></summary>{{ own_boxes(n, x) }}</details>{% else %}{{ own_boxes(n, x) }}{% endif %}
+    <label class="tick"><input type="checkbox" name="extra_remove" value="{{ n }}"><span>Remove it when I save</span></label><div>{{ copy_button(x.answer) }}</div></div>{% endfor %}
+  <details id="add"{% if not bank.extra %} open{% endif %}><summary>Add answer</summary><div>{{ own_boxes(bank.extra|length, {"label": "", "answer": "", "note": "", "private": false}) }}</div></details></section>
+<div class="sheet total"><div class="actions"><button class="primary" data-doing="Saving">{{ icon("pass") }}Save</button></div></div>
+</form>{% endif %}
+{% endblock %}

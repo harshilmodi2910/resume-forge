@@ -1,0 +1,34 @@
+{# The gate, resume quality, job match and file check. Needs: s, scores_note. #}
+{% from "icons.html" import bar, blocks, verdict %}
+{% from "match.html" import beside, every, figure with context %}
+{% if s.layer_b and s.layer_b.summary %}<p class="lead">{{ s.layer_b.summary }}</p>{% endif %}
+<div class="ticks">
+<section class="scores" aria-label="Scores">
+  {% if s.layer_b %}
+  <div class="match"><h2>Job match{% if not s.layer_b.version %} <small>old scoring</small>{% endif %}</h2>{% if s.layer_b.version %}{{ figure(s.layer_b) }}{% else %}<p class="figure">{{ s.layer_b.score|score }} <small>{{ s.layer_b.verdict }}</small></p>{{ blocks(s.layer_b.terms or [], say=true) }}{{ blocks(s.layer_b.terms or [], "preferred", true) }}{% endif %}
+    {% if s.layer_b.ceiling is not none %}<p class="soft">Best possible with this master: {{ s.layer_b.ceiling|score }}</p>{% endif %}
+    {% if s.layer_b.added_without_proof %}<p class="soft">Your score can be above it, because it counts the skills you added without proof ({{ s.layer_b.added_without_proof|join(", ") }}) as the skills line.</p>{% endif %}
+    {% if s.layer_b.version %}{% for x in s.layer_b.remarks %}<p class="soft">{{ x }}</p>{% endfor %}
+    {% if s.layer_b.parts %}<ul class="tally">{% for p in s.layer_b.parts %}<li><span>{{ p.name }}</span> <b>{{ p.earned|score }} / {{ p.max|score }}</b><small>{{ p.detail }}</small></li>{% endfor %}</ul>{% endif %}
+    {% else %}<details><summary>Parts and hard requirements</summary>
+      <ul>{% for p in s.layer_b.parts or [] %}<li>{{ p.name }}: {{ p.earned|score }} / {{ p.max|score }}. {{ p.detail|linked }}</li>{% endfor %}
+      {% for f in s.layer_b.hard_requirements or [] %}<li>{{ verdict(f.status) }} {{ f.name }}: {{ f.detail|linked }}</li>{% endfor %}</ul></details>{% endif %}</div>
+  {% endif %}
+  {% if s.truth_gate and s.truth_gate.look is defined %}<div><h2>Truth check</h2><p class="figure word">{% if s.truth_gate.passed %}{{ verdict("pass", "Passed") }}{% else %}{{ verdict("fail", s.truth_gate.look ~ " line" ~ ("" if s.truth_gate.look == 1 else "s") ~ " to check") }}{% endif %}</p></div>
+  {% else %}<div><h2>Truth check</h2><p class="figure word">{{ verdict("pass", "Passed") }}</p>
+    {% if s.truth_gate and s.truth_gate.bullets is defined %}<p class="soft">{{ s.truth_gate.bullets }} bullets, {{ s.truth_gate.ai_edits }} edited, {{ s.truth_gate.fallbacks }} back to master text</p>{% endif %}</div>
+  {% endif %}
+  {% if s.layer_a %}
+  <div><h2>Resume quality{% if not s.layer_a.version %} <small>old scoring</small>{% endif %}</h2>{% if s.layer_a.score is none %}<p class="figure word">No number</p><p>{{ s.layer_a.band }}</p>{% else %}<p class="figure">{{ s.layer_a.score|score }} <small>{{ s.layer_a.band }}</small></p>{{ bar(s.layer_a.score) }}{% endif %}
+    <details><summary>Lost points ({{ (s.layer_a.lost_points or [])|length }})</summary>
+      <ul>{% for x in s.layer_a.lost_points or [] %}<li>-{{ x.points|score }} {{ x.where }}: {{ x.reason }}</li>{% endfor %}</ul></details></div>
+  {% endif %}
+  {% if s.layer_c %}
+  <div><h2>File check</h2><p class="figure word">{{ verdict(s.layer_c.overall) }}</p>
+    <details><summary>Checks ({{ (s.layer_c.checks or [])|length }})</summary>
+      <ul>{% for c in s.layer_c.checks or [] %}<li>{{ verdict(c.status) }} {{ c.name }}: {{ c.detail }}</li>{% endfor %}</ul></details></div>
+  {% endif %}
+</section>
+</div>
+{% if s.layer_b and s.layer_b.version %}{{ beside(s.layer_b) }}{{ every(s.layer_b) }}{% endif %}
+<p class="soft note">{{ scores_note }}</p>

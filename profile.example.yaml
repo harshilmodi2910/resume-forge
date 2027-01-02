@@ -1,0 +1,25 @@
+# Your answers for the hard requirement checks of Layer B (job match).
+# Copy this file to profile.yaml (git-ignored) and fill in what you want checked.
+# Read by code only: never sent to an AI provider. A blank answer shows "check" in the report.
+
+# Countries where you may work without needing sponsorship, e.g. [United States]
+work_countries: []
+# true if you will need visa sponsorship now or later, false if not
+needs_sponsorship:
+# Countries of citizenship, e.g. [United States]
+citizenship: []
+# The security clearance you hold now (e.g. Secret, Top Secret, TS/SCI), or none
+clearance:
+# Work setups you accept: onsite, hybrid, remote, or any (always passes)
+work_setup: []
+# Cities or states you can work in, e.g. ["Richmond, VA", Virginia, Maryland]. "Northern Virginia" and
+# "Washington DC metro" count as areas, so Herndon and Reston are in both
+locations: []
+# true if you would relocate for a job, false if not
+willing_to_relocate:
+# Countries you would relocate within, e.g. [United States]. A job anywhere else, or in a place whose
+# country is not clear, shows "check". Empty means any country, so the location then always passes.
+relocate_within: []
+# How much of a role's months count toward years of experience (roles with "Intern" in the
+# title count at half unless set here), e.g. {exp3: 1.0} or {exp2: 0}
+experience_share: {}

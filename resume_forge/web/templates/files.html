@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Just want file{% endblock %}
+{% block main %}
+<p><a class="back" href="/paste">{{ icon("back") }}Paste from AI chat</a></p>
+<div class="title"><div><h1>Just want file</h1>
+  <p class="soft">Paste what you wrote in an AI chat and get the files, checked against your master and scored for the posting. Your text is never changed.</p></div></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if problems %}<section class="sheet failed" role="alert"><h2>{% if problems[0].number %}{{ problems|length }} line{{ "" if problems|length == 1 else "s" }} of the resume can't be read{% else %}The resume can't be read{% endif %}</h2>
+  <p>Nothing was built. Fix {{ "it" if problems|length == 1 else "them" }} below and try again.</p>
+  <ul class="proof">{% for x in problems %}<li><div class="margin">{% if x.number %}<span>Line {{ x.number }}</span>{% endif %}<small>{{ x.section }}</small></div>
+    <div>{% if x.text %}<p>{{ x.text }}</p>{% endif %}<small>{{ x.why }}</small></div></li>{% endfor %}</ul></section>{% endif %}
+{% if not master %}<section class="sheet {{ "failed" if problem else "empty" }}"><h2>{{ "Your master resume can't be used" if problem else "No master yet" }}</h2>
+  <p>{{ problem or "Your contact header, certifications and education come from your master resume. Upload it first." }}</p>
+  <p><a class="button primary" href="/master">Upload your resume</a></p></section>
+{% else %}
+<p>Only a letter? Use <a href="/convert">Convert to cover letter</a>.</p>
+<div class="ticks"><section class="sheet">{% set say = "Make the files" %}{% include "files_form.html" %}</section></div>
+<p class="soft">Only the posting is sent, to the AI providers in your Settings that read postings. Your resume and letter are never sent. Text that looks like a key is refused. The files are saved in History with the text you pasted.</p>
+{% endif %}
+{% endblock %}

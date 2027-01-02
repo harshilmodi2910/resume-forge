@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block main %}
+<div class="title"><div><h1>{{ heading }}</h1></div></div>
+<section class="sheet empty"><p>{{ message }}</p>
+  <p class="actions">{% if job %}<a class="button primary" href="{{ job.where() }}">Go to {{ job.name }}</a> {% endif %}<a class="button" href="/">{{ icon("back") }}Back to History</a></p></section>
+{% endblock %}

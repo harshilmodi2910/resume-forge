@@ -1,0 +1,2 @@
+{# The switch between the two views of History. Needs: view. #}
+<nav class="views" aria-label="History views"><a href="/"{% if view == "list" %} aria-current="page"{% endif %}>List</a><a href="/tracker"{% if view == "tracker" %} aria-current="page"{% endif %}>Tracker</a></nav>

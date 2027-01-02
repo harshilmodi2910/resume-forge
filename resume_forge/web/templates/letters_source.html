@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Resume source{% endblock %}
+{% block main %}
+<p><a class="back" href="/letters?from={{ job.id }}">{{ icon("back") }}Change the posting</a></p>
+<div class="title"><div><h1>Which resume?</h1><p class="soft">{{ job.name }}</p></div></div>
+{% if job.form.note %}<p class="notice" role="status">{{ job.form.note }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% include "reading.html" %}
+<form method="post" action="{{ job.url }}/source" enctype="multipart/form-data" data-once>
+<div class="ticks"><section class="sheet source">
+  <p class="soft">Only facts from this resume can be used as proof.</p>
+  {% if runs %}<div><label class="tick"><input type="radio" name="source" value="run"{% if picked == "run" %} checked{% endif %}><span>A past run
+      <small>Runs for this posting or company come first. Unverified runs are not listed.</small></span></label>
+    <label class="field">Run <select name="run">{% for r in runs %}<option value="{{ r.id }}">Run {{ r.id }}, {{ r.role or "no role" }}{% if r.company %}, {{ r.company }}{% endif %}, {{ r.created_at[:10] }}{{ ", this posting" if r.id in same }}</option>{% endfor %}</select></label></div>{% endif %}
+  <div><label class="tick"><input type="radio" name="source" value="master"{% if picked == "master" %} checked{% endif %}><span>Your master
+      <small>Code picks the strongest matches from all of it.</small></span></label></div>
+  <div><label class="tick"><input type="radio" name="source" value="upload"{% if picked == "upload" %} checked{% endif %}><span>A finished resume
+      <small>Every line is compared with your master. The file is not kept, only its name and the lines used.</small></span></label>
+    <label class="field">File (.docx or .pdf) <input type="file" name="resume" accept=".docx,.pdf"></label></div>
+  <p><button data-doing="Reading" class="primary">Continue{{ icon("next") }}</button></p>
+</section></div>
+</form>
+{% endblock %}

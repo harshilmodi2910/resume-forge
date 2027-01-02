@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Convert to cover letter{% endblock %}
+{% block main %}
+<p>{% if r %}<a class="back" href="/runs/{{ r.id }}">{{ icon("back") }}Run {{ r.id }}</a>{% else %}<a class="back" href="/letters">{{ icon("back") }}Letters</a>{% endif %}</p>
+<div class="title"><div><h1>Convert to cover letter</h1>
+  <p class="soft">Paste a letter you wrote in an AI chat. It gets the same header as your resume and is fitted to one page.</p></div></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if not master and not r %}<section class="sheet {{ "failed" if problem else "empty" }}"><h2>{{ "Your master resume can't be used" if problem else "No master yet" }}</h2>
+  <p>{{ problem or "The header of the letter comes from your master resume. Upload it first." }}</p>
+  <p><a class="button primary" href="/master">Upload your resume</a></p></section>
+{% else %}
+<div class="ticks"><section class="sheet">{% set say = "Make the letter" %}{% include "convert_form.html" %}</section></div>
+<p class="soft">Nothing is sent anywhere, and no AI is asked. The letter is not checked against your master, so read it before you use it. {% if r %}It is saved with run {{ r.id }}.{% else %}It is saved in History as a letter of its own.{% endif %}</p>
+{% endif %}
+{% endblock %}

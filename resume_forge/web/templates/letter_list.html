@@ -1,0 +1,6 @@
+{# Entries of the Letters tab, each with its messages. Needs: letters. #}
+<ul class="proof letters">{% for r in letters %}<li><div class="margin"><time>{{ r.created_at[:10] }}</time></div>
+  <div><p><a class="name" href="/letters/{{ r.number }}/messages">{{ r.role or "The open role" }}{% if r.company %}, {{ r.company }}{% endif %}</a></p>
+    <small>From {{ r.source_name|wrapping }}</small>
+    {% for m in r.messages %}<small><a class="name" href="/letters/{{ r.number }}/messages/{{ m.id }}">{{ message_name(m) }}{% if m.recipient %} to {{ m.recipient }}{% endif %}</a>
+      {%- if m.status == "unverified" %} (unverified){% endif %}{% if m.sent_on %}, sent {{ m.sent_on }}{% endif %}</small>{% else %}<small>Nothing written yet</small>{% endfor %}</div></li>{% endfor %}</ul>

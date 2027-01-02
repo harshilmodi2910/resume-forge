@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon, pill %}
+{% block title %}Skills{% endblock %}
+{% macro line(p) %}{{ p.text }} <small>{{ p.where }}{% if p.via %}. Matched via {{ p.via }}{% endif %}</small>{% endmacro %}
+{% block main %}
+<div class="title main"><div><h1>Skills</h1>{% if total %}<p class="soft">{{ total }} skill{{ "" if total == 1 else "s" }} in your master and what proves each one. {% if alone %}{{ alone }} {{ "is" if alone == 1 else "are" }} on the skills line only.{% endif %}</p>{% endif %}</div>
+  {% if total %}<p class="actions"><a class="button" href="/master/edit">Edit your master</a></p>{% endif %}</div>
+{% if learning %}<section class="sheet" id="learn" aria-labelledby="learn-title"><h2 id="learn-title">Skills to learn</h2>
+  <p class="soft">Postings asked for these, and your master does not have them. The most asked come first.</p>
+  <ul class="proof evidence">{% for x in learning %}<li><div class="margin"><span>{{ x.postings }} posting{{ "" if x.postings == 1 else "s" }}</span></div>
+    <div><h3>{{ x.term }}</h3>{% if x.runs %}<small>{{ pill("warn", "Already on a resume, without proof") }} {% for n in x.runs %}<a href="/runs/{{ n }}">Run {{ n }}</a>{{ ", " if not loop.last }}{% endfor %}</small>{% endif %}
+      <form class="actions" method="post" action="/skills/learn/{{ x.id }}/remove"><a class="button" href="/master/edit">I learned it: open the Master editor</a>
+        <button aria-label="Remove {{ x.term }} from the list">Remove</button></form></div></li>{% endfor %}</ul></section>
+{% endif %}
+{% if problem %}<p class="error" role="alert">{{ problem }}</p>
+<p><a class="button" href="/master">Go to Master</a></p>
+{% elif not total %}<section class="sheet empty"><h2>No skills yet</h2>
+  <p>{{ "Your master has no skills section. Add one and the evidence appears here." if master else "Upload your resume and each skill appears here with what proves it." }}</p>
+  <p><a class="button primary" href="{{ "/master/edit" if master else "/master" }}">{{ "Edit your master" if master else "Upload your resume" }}</a></p></section>
+{% else %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="fields" method="get" action="/skills" data-once>
+  <label>Skill <input type="search" name="skill" value="{{ skill }}"></label>
+  <label>Strongest evidence
+    <select name="evidence"><option value="">Any evidence</option>{% for k, label in kinds.items() %}<option value="{{ k }}"{% if k == evidence %} selected{% endif %}>{{ label }} ({{ counts[k] or 0 }})</option>{% endfor %}</select></label>
+  <label>Category
+    <select name="category"><option value="">All categories</option>{% for k, label in categories.items() %}<option value="{{ k }}"{% if k == category %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <button data-doing="Filtering">{{ icon("filter") }}Filter</button>
+  {% if filtered %}<a class="clear" href="/skills">Clear filters</a>{% endif %}
+</form>
+{% if filtered %}<p class="soft">{{ rows|length }} skill{{ "" if rows|length == 1 else "s" }} found.</p>{% endif %}
+{% for id, label in categories.items() %}{% set mine = rows|selectattr("category", "equalto", id)|list %}{% if mine %}
+<section class="sheet" aria-labelledby="c-{{ id }}"><h2 id="c-{{ id }}">{{ label }}</h2>
+  <ul class="proof evidence">{% for r in mine %}
+  <li><div class="margin {{ r.kind }}"><span>{{ kinds[r.kind] }}</span></div>
+    <div><h3>{{ r.name }}</h3>{% if r.best %}<p>{{ line(r.best) }}</p>
+      {% if r.proofs|length > 1 %}<details><summary>{{ r.proofs|length - 1 }} more line{{ "" if r.proofs|length == 2 else "s" }}</summary><ul>{% for p in r.proofs[1:] %}
+        <li>{{ line(p) }}</li>{% endfor %}</ul></details>{% endif %}{% else %}<p class="soft">No bullet, project, certification or course names it.</p>{% endif %}</div></li>{% endfor %}</ul></section>
+{% endif %}{% endfor %}
+{% endif %}
+{% endblock %}

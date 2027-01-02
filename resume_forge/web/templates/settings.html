@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon, verdict %}
+{% block title %}Settings{% endblock %}
+{% block main %}
+<div class="title main"><h1>Settings</h1></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if problem %}
+<div class="ticks"><section class="sheet failed" role="alert"><h2>Your settings can't be used</h2>
+  <p>{{ problem }}</p>
+  <p>The other pages open again once this is fixed.</p>
+  <form method="post" action="/settings/config" data-once>
+    <p class="soft">Starting again copies config.example.yaml to {{ config }}.{% if config_there %} Your current file is kept beside it, with today's date in its name.{% endif %}</p>
+    <button class="primary">Start again from the example</button>
+  </form></section></div>
+{% else %}
+<div class="ticks"><section class="sheet" aria-labelledby="keys"><h2 id="keys">AI providers and keys</h2>
+  <p>Keys stay in Windows. This page only sees whether one is set.</p>
+  <ul class="proof">
+  {% for r in rows %}
+  <li><div class="margin">{{ verdict("pass", "Set") if r.ready else verdict("fail", "Missing") }}</div>
+    <div class="provider"><div><b>{{ r.name }}</b> <span class="meta">{{ r.model }}</span>
+      <small>Key: <code>{{ r.env }}</code>. {{ "Used for " ~ r.steps|join(", ") if r.steps else "Not used by any step" }}.</small></div>
+      <form method="post" action="/settings/test" data-once><input type="hidden" name="provider" value="{{ r.name }}">
+        <button data-doing="Testing"{% if not r.ready %} disabled{% endif %} aria-label="Test connection to {{ r.name }}">Test connection</button></form>
+      {% if r.result %}<p class="result" role="status">{% set kind = "pass" if r.result[0] else "fail" %}<span class="verdict {{ kind }}">{{ icon(kind) }}{{ r.result[1] }}</span></p>
+      {% elif r.refused %}<p class="result"><span class="verdict fail">{{ icon("fail") }}{{ r.refused }}</span>{% if r.refused == "Key refused" %} <small>Runs use the next provider. To use this one again, set <code>{{ r.env }}</code> in Windows to a key that works, then quit and start resume-forge again.</small>{% endif %}</p>{% endif %}</div></li>
+  {% endfor %}
+  </ul>
+  <p class="soft">The test reads the provider's list of models. It sends no resume text and uses no tokens. Only for a provider with a reasoning effort or a token limit, or one marked "Needs a paid plan", "Model not found" or "Key refused", does it also ask for a one-word answer, to see whether it is accepted. That uses a few tokens.</p>
+</section></div>
+{% for env in missing %}
+<section class="sheet"><h2>{{ env }} is missing</h2>
+  <ol>
+    <li>Open the Start menu, type <b>environment</b> and pick <b>Edit environment variables for your account</b>.</li>
+    <li>Under <b>User variables</b>, choose <b>New</b>. The name is <code>{{ env }}</code> and the value is your key.</li>
+    <li>Press OK, then open this page again. The key is used from then on, without a restart.</li>
+  </ol>
+  <details><summary>Or use one command</summary>
+    <p>Open PowerShell and run this with your own key. It leaves the key in PowerShell's history, which the steps above don't.</p>
+    <div class="command"><code tabindex="0">setx {{ env }} "paste-your-key-here"</code>
+      <button type="button" class="copy" hidden><span><span class="before">{{ icon("copy") }}Copy</span><span class="after">{{ icon("pass") }}Copied</span></span></button><span class="unseen" role="status"></span></div>
+  </details>
+</section>
+{% endfor %}
+{% endif %}
+{% if not problem %}
+<section class="sheet" aria-labelledby="change"><h2 id="change">Change settings</h2>
+  <ul class="plain">{% for k, (name, what) in forms.items() %}<li><a class="name" href="/settings/{{ k }}">{{ name }}</a><small>{{ what }}</small></li>{% endfor %}</ul>
+  <details><summary>Rarely changed settings</summary>
+    <p class="soft">Read only here. They are in {{ config }}.</p>
+    <dl class="rare">{% for k, v in rare %}<div><dt><code>{{ k }}</code></dt><dd>{{ v }}</dd></div>{% endfor %}</dl></details>
+</section>
+{% endif %}
+<section class="sheet" aria-labelledby="shortcut"><h2 id="shortcut">Desktop shortcut</h2>
+  {% if shortcut %}
+  <p>The shortcut is on your desktop. Double-click it to start resume-forge without a terminal window. To stop it, use Quit; closing the tab leaves it running.</p>
+  {% else %}
+  <p>Starts resume-forge with a double-click, without a terminal window.</p>
+  <form method="post" action="/settings/shortcut" data-once><button data-doing="Creating it" class="primary">{{ icon("add") }}Create desktop shortcut</button></form>
+  {% endif %}
+</section>
+{% endblock %}

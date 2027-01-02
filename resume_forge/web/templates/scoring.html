@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Score{% endblock %}
+{% block main %}
+<div class="title main"><div><h1>Score</h1><p class="soft">Three ways to score without tailoring. Nothing here is saved to History.</p></div></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if problem %}<p class="error" role="alert">{{ problem }}</p>
+<p><a class="button" href="/master">Go to Master</a></p>
+{% elif not q %}<section class="sheet empty"><h2>No master yet</h2>
+  <p>Upload your resume to score it, alone or against a job posting.</p>
+  <p><a class="button primary" href="/master">Upload your resume</a></p></section>
+{% else %}
+<h2 class="part">Your master alone</h2>
+{% include "quality.html" %}
+{% endif %}
+<div class="columns even">
+{% if q %}<section class="sheet" aria-labelledby="against"><h2 id="against">Your master against a posting</h2>
+  <p>The best job match a resume from this master can reach. The AI reads the posting, as in New application. Its answer is kept, so tailoring this posting later does not ask again.</p>
+  <form method="post" action="/score/posting" enctype="multipart/form-data" data-once>
+    <label class="field jd">Job posting
+      <textarea name="jd" rows="8" maxlength="{{ longest }}" placeholder="Paste the whole posting here">{{ jd }}</textarea></label>
+    <label class="field">Or pick a text file (.txt) <input type="file" name="posting" accept=".txt,text/plain"></label>
+    <button data-doing="Starting" class="primary">{{ icon("score") }}Score against it</button>
+  </form></section>{% endif %}
+<section class="sheet" aria-labelledby="pair"><h2 id="pair">A finished .docx and .pdf</h2>
+  <p>The file check on both files and the resume quality of the text. This works without AI, and the files are not kept.</p>
+  <form method="post" action="/score/files" enctype="multipart/form-data" data-once>
+    <label class="field">Word file (.docx) <input type="file" name="docx" accept=".docx" required></label>
+    <label class="field">PDF (.pdf) <input type="file" name="pdf" accept=".pdf" required></label>
+    <button data-doing="Checking the files" class="primary">{{ icon("score") }}Check the files</button>
+  </form></section>
+</div>
+{% endblock %}

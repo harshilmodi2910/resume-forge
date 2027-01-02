@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "signs.html" import writing_check %}
+{% from "checks.html" import pdf_check %}
+{% from "icons.html" import file_kind, icon, pill, verdict %}
+{% from "steps.html" import steps %}
+{% set un = "" if d.verified else " (unverified)" %}
+{% block title %}{{ d.label }}{% endblock %}
+{% block main %}
+{% if job %}{{ steps(7, job) }}{% endif %}
+<p><a class="back" href="{{ base }}/messages">{{ icon("back") }}{{ "Cover letter step" if job else "Letters and messages" }}</a></p>
+<div class="title"><div><h1>{{ d.label }}</h1>
+  <p class="soft">{% if m.recipient %}to {{ m.recipient }}, {% endif %}{{ r.role or "The open role" }}{% if r.company %}, {{ r.company }}{% endif %}
+  {%- if before %}. It follows the <a href="{{ base }}/messages/{{ before.id }}">{{ before.draft.label }}</a>{% endif %}{% if made_in_chat([d.provider]) %}. Content from AI chat{% endif %}</p></div>
+  <p>{{ verdict("pass", "Verified") if d.verified else pill("fail", "Unverified") }}{% if m.sent_on %} <span class="soft">Sent <time>{{ m.sent_on }}</time></span>{% endif %}</p></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if m.original %}<section class="sheet" aria-labelledby="rechecked"><h2 id="rechecked">Rechecked with updated rules</h2>
+  <p>{% if m.original.status != m.status %}It was {{ "Verified" if m.original.status == "verified" else "Unverified" }}. Now it is {{ "Verified" if d.verified else "Unverified" }}.{% else %}It is still {{ "Verified" if d.verified else "Unverified" }}, but some details changed.{% endif %} The text is the same, and the AI was not asked.</p>
+  <ul class="proof sources">{% for c in changed %}<li><div class="margin"><span>{{ "Sentence" if c.what else "Whole text" }}</span></div>
+    <div>{% if c.what %}<p>{{ c.what }}</p>{% endif %}
+      {% for x in c.now %}<small{% if x.startswith("Failed") %} class="error"{% endif %}>New. {{ x }}</small>{% endfor %}
+      {% for x in c.gone %}<small>No longer: {{ x.split(": ", 1)[1] }}</small>{% endfor %}</div></li>{% endfor %}</ul>
+</section>{% endif %}
+{% if d.retry %}<section class="sheet" aria-labelledby="again"><h2 id="again">{{ "Not written again" if d.retry.note else "Written again once" }}</h2>
+  <p>{{ d.retry_said }}</p>
+  <details><summary>The first text and its failed checks</summary><pre>{{ d.retry.text }}</pre>
+  <ul>{% for x in d.retry.problems %}<li>{{ x[0]|upper }}{{ x[1:] }}.</li>{% endfor %}</ul></details></section>{% endif %}
+{% if not d.verified %}<section class="sheet failed"><h2>Do not send it like this</h2>
+  <ul>{% for x in d.all_problems %}<li>{{ x[0]|upper }}{{ x[1:] }}.</li>{% endfor %}</ul>
+  <p>Edit the text to fix it. It is checked again without the AI.</p></section>{% endif %}
+<div class="columns even">
+<div>
+<div class="ticks"><section class="sheet" aria-labelledby="text"><h2 id="text">The text</h2>
+  {% if d.subject %}<p class="soft">Subject: {{ d.subject }}</p>{% endif %}
+  <div class="copying"><pre class="copy-text" tabindex="0" role="region" aria-label="The text">{{ d.text }}</pre>
+  <p class="actions">
+    {% for f in m.files %}<a class="button{{ " primary" if d.verified }}" href="{{ own }}/messages/{{ m.id }}/files/{{ f.kind }}">{{ icon("download") }}Download {{ file_kind(f.kind, m.status) }}</a>
+    {% endfor %}
+    {% if d.too_long %}<span class="soft">It is too long to copy. Shorten it first.</span>
+    {% else %}<button type="button" class="copy" hidden><span><span class="before">{{ icon("copy") }}Copy{{ un }}</span><span class="after">{{ icon("pass") }}Copied</span></span></button>{% endif %}
+    {% if mailto %}<a class="button" href="{{ mailto }}">{{ icon("next") }}Open in email{{ un }}</a>{% endif %}
+    <span class="unseen" role="status"></span></p></div>
+  {% if vary %}<p class="soft">Wording may vary: {{ vary|join(", ") }} {{ "does" if vary|length == 1 else "do" }} not accept a temperature, so the same request can give other words.</p>{% endif %}
+  {% if mailto %}<p class="soft">Your mail app opens a draft with no address. Nothing is sent from here.</p>{% endif %}
+</section></div>
+<details class="sheet"{% if error and body != d.body %} open{% endif %}><summary>Edit the text</summary>
+  <form method="post" action="{{ own }}/messages/{{ m.id }}/edit" data-once><input type="hidden" name="base" value="{{ base }}">
+    <label class="field">Without the greeting and your name. An empty line starts a new paragraph.
+      <textarea name="body" rows="12">{{ body }}</textarea></label>
+    <button data-doing="Checking" class="primary">Save and check again</button></form></details>
+<section class="sheet" aria-labelledby="sent"><h2 id="sent">Sent</h2>
+  <form class="fields" method="post" action="{{ own }}/messages/{{ m.id }}/sent"><input type="hidden" name="base" value="{{ base }}">
+    <label>Date <input type="date" name="date" value="{{ m.sent_on or today }}"></label>
+    <button>{{ icon("pass") }}{{ "Change the date" if m.sent_on else "Mark as sent" }}</button></form>
+  {% if m.sent_on %}<form class="fields" method="post" action="{{ own }}/messages/{{ m.id }}/sent"><input type="hidden" name="base" value="{{ base }}"><input type="hidden" name="date" value="">
+    <button>Not sent after all</button></form>{% endif %}
+</section>
+</div>
+<div>
+{{ writing_check(signs) }}
+<section class="sheet" aria-labelledby="sources"><h2 id="sources">Where each sentence comes from</h2>
+  <ul class="proof sources">{% for s in d.sentences %}<li><div class="margin">
+      {%- if s.problems %}{{ verdict("fail", "Failed") }}{% if s.by == "you" %}<small>Added by you</small>{% endif %}{% else %}<span>{{ d.origin(s) }}</span>{% endif %}</div>
+    <div><p>{{ s.text }}</p>
+      {% for i in s.sources if i in d.sources %}<small>{{ d.sources[i].label }}: {{ d.sources[i].text }}</small>{% endfor %}
+      {% for x in s.problems %}<small class="error">{{ x[0]|upper }}{{ x[1:] }}</small>{% endfor %}
+      {% for x in s.notes %}<small>{{ x[0]|upper }}{{ x[1:] }}</small>{% endfor %}</div></li>{% endfor %}</ul>
+  <p class="soft">The checks catch new facts and words, not every change of meaning. Read each sentence beside its source.</p>
+</section>
+{% if d.employers %}<section class="sheet" aria-labelledby="employers"><h2 id="employers">Employer names</h2>
+  <p>{{ "The text for the AI chat had" if made_in_chat([d.provider]) else "The AI saw" }} only the placeholders. The names were put in on this computer. Legal endings, like Ltd. or Inc., are left out.</p>
+  <ul class="proof">{% for k, name in d.employers.items() %}<li><div class="margin"><span>{{ k }}</span></div><div>{{ name }}</div></li>{% endfor %}</ul>
+  {% if d.replaced %}<h3>Your boxes, as they were sent</h3>
+  <ul class="proof">{% for x in d.replaced %}<li><div class="margin"><span>{{ x.box }}</span></div><div>{{ x.sent }}</div></li>{% endfor %}</ul>
+  {% else %}<p class="soft">Your boxes named no employer.</p>{% endif %}</section>{% endif %}
+{% if d.style_notes %}<section class="sheet" aria-labelledby="style"><h2 id="style">Style notes</h2>
+  <ul>{% for x in d.style_notes %}<li>{{ x[0]|upper }}{{ x[1:] }}</li>{% endfor %}</ul></section>{% endif %}
+{{ pdf_check(d.pdf_check) }}
+<details class="sheet"><summary>Full report</summary><pre>{{ m.report }}</pre></details>
+{% if m.original %}<details class="sheet"><summary>Original result</summary><pre>{{ m.original.report }}</pre></details>{% endif %}
+<details class="sheet"><summary>Delete this message</summary>
+  <form method="post" action="{{ own }}/messages/{{ m.id }}/delete"><input type="hidden" name="base" value="{{ base }}"><input type="hidden" name="sure" value="yes">
+    <p>It is removed from History{{ ", with its files. Copies in the output folder stay" if m.files }}. This can't be undone.</p>
+    <button class="danger">Delete it</button></form></details>
+</div>
+</div>
+{% if job %}<p class="actions"><a class="button" href="{{ job.url }}/messages">{{ icon("back") }}Back to Cover letter</a>
+  <a class="button primary" href="{{ job.url }}/export">Continue to Export{{ icon("next") }}</a></p>{% endif %}
+{% endblock %}

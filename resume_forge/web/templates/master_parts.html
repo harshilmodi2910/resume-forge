@@ -1,0 +1,49 @@
+{# What the Master pages share. #}
+{% macro differences(changed) -%}
+{% for title, rows in changed %}
+<h3>{{ title }}</h3>
+<ul class="proof">
+  {% for r in rows %}
+  <li class="{{ r.kind|lower }}">
+    <div class="margin"><span>{{ r.kind }}</span>{% if r.what %}<small>{{ r.what }}</small>{% endif %}</div>
+    <p>{% if r.kind == "Changed" %}{% for kind, words in diff_words(r.old, r.new) %}{% if kind == "removed" %}<del>{{ words }}</del>{% elif kind == "added" %}<ins>{{ words }}</ins>{% else %}{{ words }}{% endif %} {% endfor %}{% else %}{{ r.new or r.old }}{% endif %}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}
+{%- endmacro %}
+
+{% macro wording(rows) -%}
+<section class="sheet" aria-labelledby="wording"><h2 id="wording">Wording to look at</h2>
+  {% if rows %}<p class="soft">These notes only report. Your text is never changed by them, and you can save it as it is.</p>
+  <details{% if rows|length <= 5 %} open{% endif %}><summary>{{ rows|length }} {{ "note" if rows|length == 1 else "notes" }}</summary><ul class="proof">{% for r in rows %}
+    <li><div class="margin"><span>{{ r.id or "General" }}</span></div>
+      <div><small>{{ r.place }}</small>{% if r.text %}<p>{{ r.text }}</p>{% endif %}<ul>{% for x in r.issues %}<li>{{ x }}</li>{% endfor %}</ul></div></li>{% endfor %}</ul></details>
+  {% else %}<p>Nothing to look at. Your text is never changed by this check.</p>{% endif %}
+</section>
+{%- endmacro %}
+
+{% macro lines(title, rows) -%}
+{% if rows %}<h3>{{ title }}</h3><ul class="plain">{% for x in rows %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+{%- endmacro %}
+
+{% macro entry(name, facts, e) -%}
+<h3>{{ name }}</h3><p class="soft long">{{ facts|select|join(" | ") }}</p>
+<ul class="proof">{% for b in e.bullets %}<li><div class="margin"><span>{{ b.id }}</span></div><p>{{ b.text }}</p></li>{% endfor %}</ul>
+{%- endmacro %}
+
+{% macro contents(m) -%}
+{{ lines("Contact details", m.header) }}
+{{ lines("Links", m.header_links|map(attribute="url")|list) }}
+{{ lines("Summary", m.summary|map(attribute="text")|list) }}
+{% if m.skills %}<h3>Skills</h3><ul class="proof">{% for s in m.skills %}<li><div class="margin"><span>{{ s.label }}</span></div><p>{{ s["items"]|join(", ") }}</p></li>{% endfor %}</ul>{% endif %}
+{% for j in m.experience %}{{ entry(j.title, [j.company, j.location, j.dates], j) }}{% endfor %}
+{% for p in m.projects %}{{ entry(p.name, [p.context, p.dates] + p.links|map(attribute="text")|list, p) }}{% endfor %}
+{{ lines("Certifications", m.certifications) }}
+{{ lines("Education", m.education) }}
+{% for s in m.other_sections %}{{ lines(s.heading, s.lines) }}{% endfor %}
+{%- endmacro %}
+
+{% macro count(m) -%}
+{{ m.experience|length }} job{{ "" if m.experience|length == 1 else "s" }}, {{ m.projects|length }} project{{ "" if m.projects|length == 1 else "s" }}, {{ (m.experience + m.projects)|map(attribute="bullets")|map("length")|sum }} bullets, {{ m.skills|length }} skill categories
+{%- endmacro %}

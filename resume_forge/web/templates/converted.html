@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "signs.html" import writing_check %}
+{% from "checks.html" import pdf_check %}
+{% from "icons.html" import file_kind, icon %}
+{% from "steps.html" import steps %}
+{% block title %}Cover letter{% endblock %}
+{% block body %} class="wide"{% endblock %}
+{% block main %}
+{% if job %}{{ steps(7, job) }}{% endif %}
+<p>{% if alone %}<a class="back" href="/letters">{{ icon("back") }}Letters</a>{% else %}<a class="back" href="{{ base }}/messages">{{ icon("back") }}{{ "Cover letter step" if job else "Letters and messages" }}</a>{% endif %}</p>
+<div class="title"><div><h1>Cover letter</h1>
+  <p class="soft">{% if m.recipient %}to {{ m.recipient }}, {% endif %}{{ p.role or "The open role" }}{% if p.company %}, {{ p.company }}{% endif %}</p>
+  <p>{{ message_name(m) }}{% if m.sent_on %}. Sent <time>{{ m.sent_on }}</time>{% endif %}</p></div>
+  <p class="actions">{% for f in m.files %}<a class="button{{ " primary" if loop.first }}" href="{{ own }}/messages/{{ m.id }}/files/{{ f.kind }}">{{ icon("download") }}Download {{ file_kind(f.kind, "verified") }}</a>{% endfor %}</p></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if p.pages > 1 %}<p class="notice" role="status">{{ d.style_notes[0] }}</p>{% endif %}
+<div class="beside">
+<div>
+<details class="sheet"><summary>Edit the text and make it again</summary>{% set say = "Make it again" %}{% include "convert_form.html" %}</details>
+{% if alone %}{% with owner = r.id %}{% include "questions.html" %}{% endwith %}
+{% with owner = r.id %}{% include "tracked.html" %}{% endwith %}{% endif %}
+{{ writing_check(signs) }}
+<section class="sheet" aria-labelledby="fitted"><h2 id="fitted">To fit one page</h2>
+  {% if p.adjustments %}<ul>{% for x in p.adjustments %}<li>{{ x }}</li>{% endfor %}</ul>
+  {% if p.pages > 1 %}<p>These are the limits, so the letter stays readable. It still takes {{ p.pages }} pages.</p>{% endif %}
+  {% else %}<p>Nothing had to change.</p>{% endif %}</section>
+<section class="sheet" aria-labelledby="notes"><h2 id="notes">Notes</h2>
+  {% set said = d.style_notes|reject("banned_note")|list %}{% if said %}<ul>{% for x in said %}<li>{{ x[0]|upper }}{{ x[1:] }}</li>{% endfor %}</ul>
+  <p class="soft">These are only notes. Nothing was changed or blocked.</p>{% else %}<p>None.</p>{% endif %}
+  <p class="soft">The facts in this letter were not checked against your master.</p></section>
+{{ pdf_check(d.pdf_check) }}
+<section class="sheet" aria-labelledby="removed"><h2 id="removed">Removed from your text</h2>
+  {% if p.removed %}<ul class="proof">{% for what, text in p.removed %}<li><div class="margin"><span>{{ what }}</span></div><div>{{ text }}</div></li>{% endfor %}</ul>
+  {% else %}<p>Nothing.</p>{% endif %}</section>
+<details class="sheet"><summary>Copy the text</summary>
+  <div class="copying"><pre class="copy-text" tabindex="0" role="region" aria-label="The text">{{ d.text }}</pre>
+  <p class="actions"><button type="button" class="copy" hidden><span><span class="before">{{ icon("copy") }}Copy</span><span class="after">{{ icon("pass") }}Copied</span></span></button>
+    <span class="unseen" role="status"></span></p></div></details>
+<section class="sheet" aria-labelledby="sent"><h2 id="sent">Sent</h2>
+  <form class="fields" method="post" action="{{ own }}/messages/{{ m.id }}/sent"><input type="hidden" name="base" value="{{ base }}">
+    <label>Date <input type="date" name="date" value="{{ m.sent_on or today }}"></label>
+    <button>{{ icon("pass") }}{{ "Change the date" if m.sent_on else "Mark as sent" }}</button></form>
+  {% if m.sent_on %}<form class="fields" method="post" action="{{ own }}/messages/{{ m.id }}/sent"><input type="hidden" name="base" value="{{ base }}"><input type="hidden" name="date" value="">
+    <button>Not sent after all</button></form>{% endif %}</section>
+<details class="sheet"><summary>Delete this letter</summary>
+  <form method="post" action="{{ own }}/messages/{{ m.id }}/delete"><input type="hidden" name="base" value="{{ base }}"><input type="hidden" name="sure" value="yes">
+    <p>It is removed from History, with the text you pasted and its files{{ ", and your application answers" if alone }}. Copies in the output folder stay. This can't be undone.</p>
+    {% if alone %}{% set a = tracked(r.id) %}{% if a and a.date %}
+    <p>{{ "Its row in the Tracker stays, because other History entries are in it." if a.others else "Its row in the Tracker goes too, with its follow-up date and notes." }}</p>{% endif %}{% endif %}
+    <button class="danger">Delete it</button></form></details>
+</div>
+<section class="pdf" aria-label="The PDF">{% for w, h in pages %}
+  <figure><img src="{{ own }}/messages/{{ m.id }}/pages/{{ loop.index }}?v={{ m.files|map(attribute="sha256")|join|truncate(12, true, "") }}" width="{{ w }}" height="{{ h }}" alt="Page {{ loop.index }} of {{ pages|length }} of your letter"><figcaption>Page {{ loop.index }} of {{ pages|length }}</figcaption></figure>
+  {% else %}<p>The PDF could not be shown here. Download it to check it.</p>{% endfor %}</section>
+</div>
+{% if job %}<p class="actions"><a class="button" href="{{ job.url }}/messages">{{ icon("back") }}Back to Cover letter</a>
+  <a class="button primary" href="{{ job.url }}/export">Continue to Export{{ icon("next") }}</a></p>{% endif %}
+{% endblock %}

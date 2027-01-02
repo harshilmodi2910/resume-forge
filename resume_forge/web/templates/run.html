@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "signs.html" import writing_check %}
+{% from "icons.html" import file_kind, icon, paper, standing %}
+{% block title %}Run {{ r.id }}{% endblock %}
+{% block main %}
+<p><a class="back" href="/">{{ icon("back") }}History</a></p>
+{% set top = sheet_of(r.id) if r.status == "verified" %}
+<div class="title{% if top %} with-sheet{% endif %}">
+  <div><h1>{{ r.role or "Run " ~ r.id }}{% if r.company %}, {{ r.company }}{% endif %}</h1>
+  <p class="soft meta">Run {{ r.id }}, {{ r.created_at[:16]|replace("T", " ") }}, master version {{ r.master_id }}
+  {%- if r.parent_id %}, re-tailored from <a href="/runs/{{ r.parent_id }}">run {{ r.parent_id }}</a>{% endif %}{% if made_in_chat(r.providers) %}. Content from AI chat{% endif %}</p>
+  <div class="pills">{{ standing(r.status == "verified", r.added) }}</div>
+  {% if r.tag %}<p><span class="tag">{{ r.tag }}</span></p>{% endif %}</div>
+  <p class="actions">{% for f in r.files %}<a class="button" href="/runs/{{ r.id }}/files/{{ f.kind }}" title="{{ f.path|file_name }}">{{ icon("download") }}Download {{ file_kind(f.kind, r.status) }}</a>{% endfor %}</p>
+  {% if top %}{{ paper(top) }}{% endif %}
+</div>
+
+{% if r.status != "verified" %}
+{% include "gate.html" %}
+{% else %}
+{% include "scores.html" %}
+{% endif %}
+
+{% if pair %}{% include "versus.html" %}{% endif %}
+<div class="columns">
+<section class="sheet" aria-labelledby="changes">
+  <h2 id="changes">Changes from your master</h2>
+  {% include "changes.html" %}
+</section>
+<div>
+<section class="sheet" aria-labelledby="application">
+  <h2 id="application">Application</h2>
+  {% if r.status_log %}
+  <ul class="proof">{% for x in r.status_log %}<li><div class="margin"><time>{{ x.date }}</time></div><div>{{ x.status|capitalize }}{% if x.note %}: {{ x.note }}{% endif %}</div></li>{% endfor %}</ul>
+  {% else %}<p class="soft">No status recorded.</p>{% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form class="fields" method="post" action="/runs/{{ r.id }}/status">
+    <label>Status <select name="status">{% for x in statuses %}<option value="{{ x }}"{% if x == form.status %} selected{% endif %}>{{ x|capitalize }}</option>{% endfor %}</select></label>
+    <label>Date <input type="date" name="date" value="{{ form.date }}"></label>
+    <label class="wide">Note <input name="note" value="{{ form.note }}"></label>
+    <button class="primary">{{ icon("add") }}Add status</button>
+  </form>
+</section>
+{{ writing_check(signs) }}
+{% with owner = r.id %}{% include "questions.html" %}{% endwith %}
+{% with owner = r.id %}{% include "tracked.html" %}{% endwith %}
+<section class="sheet" aria-labelledby="messages"><h2 id="messages">Letters and messages</h2>
+  {% if messages %}{% include "message_list.html" %}{% endif %}
+  {% if r.status == "verified" %}<p class="actions note"><a class="button" href="{{ base }}/messages">{{ icon("add") }}Write a cover letter or message</a>
+    <a class="button" href="/runs/{{ r.id }}/own-letter">{{ icon("paste") }}Bring your own cover letter</a></p>
+  {% else %}<p class="soft">None are written from a resume that did not pass its checks. You can still bring your own cover letter.</p>
+  <p class="actions note"><a class="button" href="/runs/{{ r.id }}/own-letter">{{ icon("paste") }}Bring your own cover letter</a></p>{% endif %}
+  {% if letters %}<h3>From the Letters tab, for this posting</h3>{% include "letter_list.html" %}{% endif %}
+</section>
+<section class="sheet" aria-labelledby="more"><h2 id="more">This run</h2>
+  <form method="post" action="/runs/{{ r.id }}/retailor" data-once><button data-doing="Starting">{{ icon("next") }}Re-tailor</button></form>
+  <p class="soft note">Uses this posting and your current master, starting at Skills. It becomes a new run, and this one stays. You can also <a href="/new?again={{ r.id }}">re-tailor with options</a>.</p>
+  <p class="actions"><a class="button" href="/runs/{{ r.id }}/export.zip">{{ icon("download") }}Export as .zip</a>
+    <a class="button" href="/runs/{{ r.id }}/delete" data-dialog>{{ icon("remove") }}Delete</a></p>
+  {% if vary %}<p class="soft">Wording may vary: {{ vary|join(", ") }} {{ "does" if vary|length == 1 else "do" }} not accept a temperature, so the same request can give other words.</p>{% endif %}
+  <p class="soft">The export holds the report, changes, scores, posting, master version, files and messages.</p>
+</section>
+<details class="sheet"><summary>Full report</summary><pre>{{ (r.report or "(no report stored)")|linked }}</pre></details>
+<details class="sheet"><summary>Diff file</summary><pre>{{ r.diff or "(no diff stored)" }}</pre></details>
+<details class="sheet"><summary>Job posting</summary><pre>{{ r.jd_raw }}</pre></details>
+</div>
+</div>
+{% endblock %}

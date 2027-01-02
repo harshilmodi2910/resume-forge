@@ -1,0 +1,14 @@
+{# How far the work is: what is done now as a scene, and every stage on one line. ui.js keeps it current. Needs: s, job. #}
+{% from "icons.html" import icon %}
+{% from "scene.html" import scene %}
+{% set at = s.stages|map(attribute="status")|list %}
+{% set n = at.index("working") if "working" in at else 0 %}
+<div class="ticks"><section class="sheet work"{% if s.state == "working" %} data-status="{{ job.url }}/status"{% endif %}>
+  {% if s.state == "working" and s.stages %}<div class="act">{{ scene(s.stages[n].look) }}
+    <p class="now">{% if s.stages|length > 1 %}<small>Step {{ n + 1 }} of {{ s.stages|length }}</small>{% else %}<span>{{ s.stages[n].label }}</span>{% endif %}</p></div>{% endif %}
+  <ol class="stages">
+  {% for x in s.stages %}<li class="{{ x.status }}"><span class="node">{{ icon("fail" if x.status == "failed" else "pass") }}</span><div>{{ x.label }} <small>{{ x.note }}</small></div><span class="state">{{ x.status|capitalize }}</span></li>
+  {% endfor %}</ol>
+  <pre class="log" tabindex="0" role="region" aria-label="What is happening">{{ s.messages|join("\n") }}</pre>
+  <span class="unseen" role="status"></span>
+</section></div>

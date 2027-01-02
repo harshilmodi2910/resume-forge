@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon, verdict %}
+{% import "master_parts.html" as part with context %}
+{% block title %}Check your resume{% endblock %}
+{% block main %}
+<p><a class="back" href="/master">{{ icon("back") }}Master resume</a></p>
+<div class="title"><div><h1>Check what was read</h1><p class="soft long">{{ new.source_file }}: {{ part.count(new) }}</p></div></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if pdf %}<p class="notice">{{ verdict("warn", "This is a PDF, so check it more closely.") }} A PDF does not say where lines, bullets and links begin. The Word file is read more exactly.</p>{% endif %}
+{% if old and old.edited_by_hand %}<p class="notice">{{ verdict("warn", "Your current version was edited by hand.") }} Those edits would be replaced. The edited version stays under Versions.</p>{% endif %}
+{% if ids %}<section class="sheet"><h2>Some jobs have another id</h2><p>Settings, Resume rules sets the number of bullets by these ids. Check it after you save.</p>
+  <ul>{% for x in ids %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
+{% if old %}<section class="sheet" aria-labelledby="differs"><h2 id="differs">What differs from your current version</h2>
+  {% if changed %}{{ part.differences(changed) }}{% else %}<p>Nothing differs from your current version.</p>{% endif %}</section>{% endif %}
+{{ part.wording(notes) }}
+<section class="sheet" aria-labelledby="read"><h2 id="read">What was read</h2>{{ part.contents(new) }}</section>
+{% if same %}<p class="sheet total"><span>There is nothing to save.</span> <a class="button" href="/master">Back to Master resume</a></p>
+{% else %}<form class="sheet total" method="post" action="/master/upload/{{ token }}/save" data-once><p><b>Nothing is saved yet.</b> Saving makes this the current version. The old one is kept.</p>
+  <div class="actions"><a class="button" href="/master">Cancel</a><button data-doing="Saving" class="primary">Save this version</button></div></form>{% endif %}
+{% endblock %}

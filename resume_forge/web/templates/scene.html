@@ -1,0 +1,13 @@
+{# The posting and the resume in 3D, acting out one kind of work: read, match, write, check, build or save. Only a picture:
+   the words beside it say the same. style.css moves it, if the system allows motion, and ui.js tilts it with the mouse. #}
+{% macro scene(look) -%}
+{% from "icons.html" import icon %}
+{% set lines %}{% for _ in range(9) %}<i></i>{% endfor %}{% endset %}
+{% set part %}<span class="cap"></span><i></i><i></i><i></i>{% endset %}
+<div class="scene {{ look }}" aria-hidden="true"><div class="room"><div class="floor"></div><div class="float">
+  <div class="page under two"></div><div class="page under"></div>
+  <div class="page ad"><span class="logo"></span><span class="head"></span><span class="sub"></span><span class="chips"><b></b><b></b><b></b></span>{{ lines }}<span class="light"></span></div>
+  <div class="page cv"><span class="who"></span><span class="sub"></span>{{ part }}{{ part }}{{ part }}<span class="light"></span>
+    <span class="oks">{{ icon("pass") }}{{ icon("pass") }}{{ icon("pass") }}</span><span class="stamp">{{ icon("pass") }}</span></div>
+  <div class="dots"><b></b><b></b><b></b><b></b><b></b></div><div class="plate"></div></div></div></div>
+{%- endmacro %}

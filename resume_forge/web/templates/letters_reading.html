@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Reading the posting{% endblock %}
+{% block head %}{% if s.state == "working" %}<noscript><meta http-equiv="refresh" content="3"></noscript>
+{% endif %}{% endblock %}
+{% block main %}
+<div class="title"><h1>Reading the posting</h1><p class="soft meta"><span id="seconds">{{ s.seconds }}</span> seconds</p></div>
+{% if job.form.note %}<p class="notice" role="status">{{ job.form.note }}</p>{% endif %}
+{% if s.state == "failed" %}<section class="sheet failed" role="alert"><h2>This step stopped</h2><p>{{ job.error|linked }}</p></section>
+<form class="actions note" method="post" action="{{ job.url }}/retry" data-once><button class="primary" data-doing="Starting">Try again</button>
+  <a class="button" href="/letters?from={{ job.id }}">{{ icon("back") }}Change the posting</a></form>{% endif %}
+{% include "stages.html" %}
+{% endblock %}

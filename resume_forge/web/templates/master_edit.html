@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Edit your master{% endblock %}
+{% macro said(path, box=False) -%}
+<ul class="notes" id="n-{{ path }}" data-notes="{{ path }}">{% if errors[path] %}<li class="error">{{ errors[path] }}</li>{% endif %}{% for x in notes[path] %}<li>{{ x }}</li>{% endfor %}</ul>
+{%- endmacro %}
+{% macro attrs(path, main) %} name="{{ path }}" aria-describedby="n-{{ path if not main else path.rsplit(".", 1)[0] }}"{% if errors[path] %} aria-invalid="true"{% endif %}{% if focus and focus == (path if errors[path] else path.rsplit(".", 1)[0] if main) %} autofocus{% endif %} autocomplete="off"{% endmacro %}
+{% macro input(path, value, label, hide=False, main=False) -%}
+<label class="field{% if hide %} bare{% endif %}"><span{% if hide %} class="unseen"{% endif %}>{{ label }}</span><input value="{{ value }}"{{ attrs(path, main) }}>{% if not main or errors[path] %}{{ said(path) }}{% endif %}</label>
+{%- endmacro %}
+{% macro area(path, value, label, hide=False, main=False, rows=2) -%}
+<label class="field{% if hide %} bare{% endif %}"><span{% if hide %} class="unseen"{% endif %}>{{ label }}</span><textarea rows="{{ rows }}"{{ attrs(path, main) }}>
+{{ value }}</textarea>{% if not main or errors[path] %}{{ said(path) }}{% endif %}</label>
+{%- endmacro %}
+{% macro tools(path, what) -%}
+<div class="tools"><span class="drag" draggable="true" title="Drag to move" hidden>{{ icon("drag") }}</span>
+  <button name="do" value="up:{{ path }}" class="up" aria-label="Move this {{ what }} up" title="Move up">{{ icon("up") }}</button>
+  <button name="do" value="down:{{ path }}" class="down" aria-label="Move this {{ what }} down" title="Move down">{{ icon("down") }}</button>
+  <button name="do" value="remove:{{ path }}" aria-label="Remove this {{ what }}" title="Remove">{{ icon("remove") }}</button></div>
+{%- endmacro %}
+{% macro add(path, what) -%}<button name="do" value="add:{{ path }}">{{ icon("add") }}Add {{ what }}</button>{%- endmacro %}
+{% macro bullets(path, rows) -%}
+<h3>Bullets</h3>
+<ul class="rows" data-list="{{ path }}">{% for b in rows %}{% set p = path ~ "." ~ b.key %}
+  <li class="row" data-row="{{ p }}"><div class="boxes"><small class="id">{{ b.key }}</small>{{ area(p ~ ".text", b.text, "Bullet " ~ b.key, hide=True, main=True, rows=[2, (b.text|length / 85)|round(0, "ceil")|int]|max) }}{{ said(p) }}</div>{{ tools(p, "bullet") }}</li>{% endfor %}</ul>
+{{ add(path, "a bullet") }}
+{%- endmacro %}
+{% macro links(path, rows) -%}
+<ul class="rows" data-list="{{ path }}">{% for x in rows %}{% set p = path ~ "." ~ x.key %}
+  <li class="row" data-row="{{ p }}"><div class="boxes two">{{ input(p ~ ".text", x.text, "Text shown", main=True) }}{{ input(p ~ ".url", x.url, "Address") }}</div>{{ tools(p, "link") }}</li>{% endfor %}</ul>
+{{ add(path, "a link") }}
+{%- endmacro %}
+{% macro lines(section, rows, what) -%}
+<ul class="rows" data-list="{{ section }}">{% for x in rows %}{% set p = section ~ "." ~ x.key %}
+  <li class="row" data-row="{{ p }}"><div class="boxes">{% if section == "summary" %}{{ area(p ~ ".text", x.text, what|capitalize, hide=True, main=True) }}{% else %}{{ input(p ~ ".text", x.text, what|capitalize, hide=True, main=True) }}{% endif %}{{ said(p) }}</div>{{ tools(p, what) }}</li>{% endfor %}</ul>
+{{ add(section, "a " ~ what) }}
+{%- endmacro %}
+{% macro entry(kind, e, title, under, what) -%}
+{% set p = kind ~ "." ~ e.key %}
+<li class="row entry" data-row="{{ p }}"><details{% if p in opened %} open{% endif %}>
+  <summary><b data-name>{{ title or "New " ~ what }}</b> <small>{{ under }}</small> <small class="count" data-count></small></summary>
+  {{ said(p) }}{{ caller() }}</details>{{ tools(p, what) }}</li>
+{%- endmacro %}
+{% macro section(name, title, hint="") -%}
+<section class="sheet" aria-labelledby="s-{{ name }}"><h2 id="s-{{ name }}">{{ title }}</h2>{% if hint %}<p class="soft">{{ hint }}</p>{% endif %}{% if errors[name] %}<p class="error">{{ errors[name] }}</p>{% endif %}{{ caller() }}</section>
+{%- endmacro %}
+{% block main %}
+<p><a class="back" href="/master">{{ icon("back") }}Master resume</a></p>
+<div class="title"><div><h1>Edit your master</h1><p class="soft">Notes appear beside a line as you type. They never stop you from saving.</p></div></div>
+{% if problem %}<p class="error" role="alert">{{ problem }}</p>{% endif %}
+<form id="editor" class="settings editor" method="post" action="/master/edit" autocomplete="off" data-dirty="{{ "yes" if dirty else "" }}">
+<input type="hidden" name="seen" value="{{ seen }}">
+<button name="do" value="check" class="unseen" tabindex="-1" aria-hidden="true">Check</button>{# what the Enter key presses #}
+{% call section("header", "Contact details", "Your name comes first. These lines are kept exactly as you type them.") %}{{ lines("header", f.header, "contact line") }}
+  <h3>Links</h3>{{ links("links", f.links) }}{% endcall %}
+{% call section("summary", "Summary") %}{{ lines("summary", f.summary, "summary line") }}{% endcall %}
+{% call section("skills", "Skills", "Put a comma between skills. A comma inside brackets stays, as in AWS (EC2, S3).") %}
+<ul class="rows" data-list="skills">{% for s in f.skills %}{% set p = "skills." ~ s.key %}
+  <li class="row" data-row="{{ p }}"><div class="boxes skill">{{ input(p ~ ".label", s.label, "Category", main=True) }}{{ area(p ~ ".items", s["items"], "Skills", rows=[2, (s["items"]|length / 60)|round(0, "ceil")|int]|max) }}</div>{{ tools(p, "category") }}</li>{% endfor %}</ul>
+{{ add("skills", "a category") }}{% endcall %}
+{% call section("experience", "Experience", "Title, company, location and dates are kept exactly as you type them.") %}{{ add("experience", "a job") }}
+<ul class="rows" data-list="experience">{% for e in f.experience %}{% set p = "experience." ~ e.key %}{% call entry("experience", e, e.title, e.company, "job") %}
+  <div class="boxes two">{{ input(p ~ ".title", e.title, "Title", main=True) }}{{ input(p ~ ".company", e.company, "Company") }}{{ input(p ~ ".location", e.location, "Location") }}{{ input(p ~ ".dates", e.dates, "Dates") }}</div>
+  {{ bullets(p ~ ".bullets", e.bullets) }}{% endcall %}{% endfor %}</ul>{% endcall %}
+{% call section("projects", "Projects") %}
+<ul class="rows" data-list="projects">{% for e in f.projects %}{% set p = "projects." ~ e.key %}{% call entry("projects", e, e.name.split(" | ")[0], e.context, "project") %}
+  <div class="boxes">{{ input(p ~ ".name", e.name, "Name, with its tools after |", main=True) }}</div><div class="boxes two">{{ input(p ~ ".context", e.context, "Label, like Home Lab Project") }}{{ input(p ~ ".dates", e.dates, "Dates") }}</div>
+  <h3>Links</h3>{{ links(p ~ ".links", e.links) }}
+  {{ bullets(p ~ ".bullets", e.bullets) }}{% endcall %}{% endfor %}</ul>
+{{ add("projects", "a project") }}{% endcall %}
+{% call section("certifications", "Certifications", "Kept exactly as you type them.") %}{{ lines("certifications", f.certifications, "certification") }}{% endcall %}
+{% call section("education", "Education", "Kept exactly as you type it. The right side is for a place or dates.") %}
+<ul class="rows" data-list="education">{% for x in f.education %}{% set p = "education." ~ x.key %}
+  <li class="row" data-row="{{ p }}"><div class="boxes school">{{ input(p ~ ".text", x.text, "Left side", main=True) }}{{ input(p ~ ".right", x.right, "Right side") }}<label class="tick"><input type="checkbox" name="{{ p }}.bold"{% if x.bold %} checked{% endif %}>Bold</label></div>{{ tools(p, "line") }}</li>{% endfor %}</ul>
+{{ add("education", "a line") }}{% endcall %}
+{% call section("other", "Other sections", "Kept exactly as you type them, one line each.") %}
+<ul class="rows" data-list="other">{% for x in f.other %}{% set p = "other." ~ x.key %}
+  <li class="row" data-row="{{ p }}"><div class="boxes">{{ input(p ~ ".heading", x.heading, "Heading", main=True) }}{{ area(p ~ ".lines", x.lines, "Lines", rows=[2, x.lines.count("\n") + 1]|max) }}</div>{{ tools(p, "section") }}</li>{% endfor %}</ul>
+{{ add("other", "a section") }}{% endcall %}
+<section class="sheet" aria-labelledby="whole"><h2 id="whole">Notes on the whole resume</h2>{{ said("") }}<p class="none">Nothing to look at.</p></section>
+<div class="sheet total"><p><b id="unsaved" role="status">{{ "Unsaved changes" if dirty else "No unsaved changes" }}</b> <span id="removed" hidden>Removed. <button type="button" id="undo">Undo</button></span></p>
+  <div class="actions"><button name="do" value="check">Check</button><button name="do" value="preview" formtarget="master-preview" title="Opens in another tab">Preview</button><button name="do" value="review" class="primary">Save{{ icon("next") }}</button></div></div>
+</form>
+{% endblock %}

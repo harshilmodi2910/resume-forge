@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{{ heading }}{% endblock %}
+{% macro wrong(name) %}{% if f.errors[name] %}<span class="error" id="e-{{ name }}">{{ f.errors[name]|plain }}</span>{% endif %}{% endmacro %}
+{% macro invalid(name) %}{% if f.errors[name] %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}{% endmacro %}
+{% macro box(x) %}
+{% if x.kind == "setups" %}<fieldset class="setups all"><legend>{{ x.label }}</legend><input type="hidden" name="{{ x.name }}" value="">
+  {% set now = f.text(x).split() %}{% for s in setups %}<label class="tick"><input type="checkbox" name="{{ x.name }}" value="{{ s }}"{% if s in now %} checked{% endif %}>{{ s|capitalize }}</label>{% endfor %}{{ wrong(x.name) }}</fieldset>
+{% else %}<label class="field{% if x.long %} all{% endif %}">{{ x.label }}
+  {% if x.long %}{% set t = f.text(x) %}<textarea name="{{ x.name }}" rows="{{ [[t.count("\n") + 1, t|length // 90 + 1]|max + 1, 12]|min }}" spellcheck="false"{{ invalid(x.name) }}>
+{{ t }}</textarea>
+  {% elif x.kind == "choice" %}{% set now = f.text(x) %}<select name="{{ x.name }}"{{ invalid(x.name) }}><option value="">{{ x.blank }}</option>{% for v in x.options %}<option value="{{ v }}"{% if now == v %} selected{% endif %}>{{ v }}</option>{% endfor %}{% if now and now not in x.options %}<option value="{{ now }}" selected>{{ now }} ({{ "not offered by this model" if x.options else "ignored" }})</option>{% endif %}</select>
+  {% elif x.kind == "yesno" %}<select name="{{ x.name }}"{{ invalid(x.name) }}>{% for v, t in (("", "Not answered"), ("yes", "Yes"), ("no", "No")) %}<option value="{{ v }}"{% if f.text(x) == v %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  {% else %}<input name="{{ x.name }}" value="{{ f.text(x) }}"{% if x.kind in ("int", "number") %} inputmode="decimal"{% endif %}{% if x.blank %} placeholder="{{ x.blank }}"{% endif %} autocomplete="off" spellcheck="false"{{ invalid(x.name) }}>{% endif %}
+  {% if x.hint %}<span>{{ x.hint }}</span>{% endif %}{{ wrong(x.name) }}</label>{% endif %}
+{% endmacro %}
+{% block main %}
+<p><a class="back" href="/settings">{{ icon("back") }}Settings</a></p>
+<div class="title"><h1>{{ heading }}</h1></div>
+{% if problem %}
+<section class="sheet failed" role="alert"><h2>Your answers can't be shown</h2><p>{{ problem }} It was not changed. Until it can be read, a run can't use it.</p></section>
+{% else %}
+{% if saved == "no" %}<p class="notice" role="status">Nothing was changed.</p>
+{% elif saved %}<p class="notice" role="status">Saved.{% if kept %} The previous file is kept as {{ kept }}.{% endif %}{% if job and kind != "profile" %} The application you started keeps the settings it started with.{% endif %}</p>{% endif %}
+{% if f.errors %}<p class="error" role="alert">{{ (f.errors[""] or "Nothing was saved. Fix the marked boxes.")|plain }}</p>{% endif %}
+{% for n in f.notes %}<p class="soft">{{ n }}</p>{% endfor %}
+{% if kind == "profile" %}<p class="soft">Used on this computer to check a posting's hard requirements, and for the one sentence of a cover letter on where you can work. Your answers are never sent to an AI provider. An empty box shows "check" in the report.</p>{% endif %}
+<form class="settings" method="post" action="/settings/{{ kind }}" data-once>
+<input type="hidden" name="token" value="{{ f.token }}">
+{% if ask %}<section class="sheet failed"><h2>Send your key there?</h2>
+  <p>Your key and your resume's text go to the address of a provider. Tick this only if you know it.</p>
+  <label class="tick"><input type="checkbox" name="sure" value="{{ ask|join(" | ") }}"><span>{% for a in ask %}Send the key in {{ a }}{% if not loop.last %}<br>{% endif %}{% endfor %}</span></label>
+  <p><button data-doing="Saving" class="primary">Save</button></p></section>{% endif %}
+{% for name, note, boxes in f.groups %}<section class="sheet"><h2>{{ name }}</h2>
+  {% if note %}<p class="soft">{{ note }}</p>{% endif %}
+  <div class="pair">{% for x in boxes %}{{ box(x) }}{% else %}<p class="soft">There are no jobs to show yet. They come from your resume.</p>{% endfor %}</div></section>
+{% endfor %}
+{% if kind == "providers" %}
+<section class="sheet"><h2>Who does each step</h2>
+  <p class="soft">The first one is asked first. The others are asked in order when it is busy or does not answer. Improving, and letters and messages, follow Tailoring unless you pick others.</p>
+  {% for step, limit in step_rows %}{% set picks = f.picked(step) %}<fieldset class="pair steps-of"><legend>{{ steps_of[step] }}</legend>
+    {% for p in picks %}{% set n = "role." ~ step ~ "." ~ loop.index0 %}<label class="field">{{ "First" if loop.first else "Fallback " ~ loop.index0 }}
+      <select name="{{ n }}"{{ invalid(n) }}><option value="">{{ "As Tailoring" if loop.first and step in ("improve", "messages") else "None" }}</option>{% for x in f.providers %}<option value="{{ x }}"{% if x == p %} selected{% endif %}>{{ x }}</option>{% endfor %}</select>{{ wrong(n) }}</label>{% endfor %}
+    {{ box(limit) }}</fieldset>{% endfor %}
+</section>
+<section class="sheet"><h2>Providers</h2>
+  {% for name, boxes in f.providers.items() %}<fieldset class="pair provider-boxes"><legend>{{ name }}</legend>{% for x in boxes %}{{ box(x) }}{% endfor %}
+    {% if boxes|selectattr("blank", "equalto", "Ignored by this provider")|list %}<p class="soft all">This provider ignores the seed and the reasoning effort at this address, so its wording may vary between runs.</p>{% endif %}
+    <label class="tick all"><input type="checkbox" name="remove.{{ name }}" value="yes"{% if f.box("remove." ~ name) %} checked{% endif %}>Remove {{ name }}</label></fieldset>{% endfor %}
+</section>
+<section class="sheet"><h2>Add a provider</h2>
+  <p class="soft">Any service with an OpenAI-compatible address. Save it first, then pick it for a step. Its optional limits are above once it is saved.</p>
+  <div class="pair">{% for k, label in [("name", "Short name")] + new_boxes %}{% set n = "new." ~ k %}<label class="field">{{ label }} <input name="{{ n }}" value="{{ f.box(n) }}" autocomplete="off" spellcheck="false"{{ invalid(n) }}>{{ wrong(n) }}</label>{% endfor %}</div>
+</section>
+{% endif %}
+<p class="actions"><button data-doing="Saving" class="primary">Save</button><a class="button" href="/settings">Cancel</a></p>
+</form>
+{% endif %}
+{% endblock %}

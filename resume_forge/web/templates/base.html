@@ -1,0 +1,44 @@
+{% from "icons.html" import icon -%}
+<!doctype html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="{{ "light dark" if theme == "system" else theme }}">
+{% block head %}{% endblock %}<title>{% block title %}History{% endblock %} - resume-forge</title>
+<link rel="icon" href="/static/icon.ico?v={{ static_version }}">
+<link rel="preload" href="/static/fonts/inter/Inter.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/static/fonts/newsreader/Newsreader.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/static/style.css?v={{ static_version }}">
+<script src="/static/ui.js?v={{ static_version }}" defer></script>
+<script src="/static/paper.js?v={{ static_version }}" defer></script>
+</head>
+<body{% block body %}{% endblock %}{% if refused %} data-refused="{{ refused }}"{% endif %}>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  {% if stopped %}<span class="brand">resume-forge</span>{% else %}
+  <a class="brand" href="/">resume-forge</a>
+  <nav aria-label="Main">
+    <div class="links">
+      <a href="/letters"{% if here.startswith("/letters") %} aria-current="page"{% endif %}>Letters</a>
+      <a href="/paste"{% if here.startswith("/paste") %} aria-current="page"{% endif %}>Paste</a>
+      <a href="/"{% if here.split("?")[0] in ("/", "/tracker") %} aria-current="page"{% endif %}>History</a>
+      <a href="/master"{% if here.startswith("/master") %} aria-current="page"{% endif %}>Master</a>
+      <a href="/skills"{% if here.split("?")[0] == "/skills" %} aria-current="page"{% endif %}>Skills</a>
+      <a href="/answers"{% if here.split("?")[0] == "/answers" %} aria-current="page"{% endif %}>Answers</a>
+      <a href="/score"{% if here.split("?")[0] == "/score" or here.startswith("/score/") %} aria-current="page"{% endif %}>Score</a>
+      <a href="/settings"{% if here.startswith("/settings") %} aria-current="page"{% endif %}>Settings</a>
+    </div>
+    <a href="/new" class="button primary start"{% if here.split("?")[0] == "/new" or here.startswith("/new/") %} aria-current="page"{% endif %}>{{ icon("add") }}New application</a>
+  </nav>
+  <details class="more"><summary>{{ icon("more") }}<span class="unseen">Theme and Quit</span></summary><div>
+    <form class="themes" method="post" action="/theme" role="group" aria-label="Theme">
+      <input type="hidden" name="next" value="{{ here }}">
+      {% for t in themes %}<button name="theme" value="{{ t }}" aria-pressed="{{ "true" if t == theme else "false" }}">{{ icon(t) }}{{ t|capitalize }}</button>
+      {% endfor %}
+    </form>
+    <form class="quit" method="post" action="/quit"><button>{{ icon("quit") }}Quit resume-forge</button></form></div></details>{% endif %}
+</div></header>
+<main id="main" class="wrap" tabindex="-1"><div class="content">{% block main %}{% endblock %}</div></main>
+</body>
+</html>

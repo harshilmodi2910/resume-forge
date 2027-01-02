@@ -1,0 +1,15 @@
+{# The scores of a re-tailored run beside the ones of the run it came from. Needs: pair (old, new). #}
+{% from "icons.html" import pill, verdict %}
+{% macro cell(r, layer, key) %}{% set s = (r.scores or {})[layer] %}{% if r.status != "verified" %}{{ pill("fail", "Unverified") }}{% elif not s %}-{% elif key == "overall" %}{{ verdict(s.overall) }}{% else %}<b>{{ s.score|score }}</b>{% if s.verdict or s.band %} <small>{{ s.verdict or s.band }}</small>{% endif %}{% if not s.version %} <small>old scoring</small>{% endif %}{% for x in s.cant_meet or [] %} {{ verdict("fail", "Can't meet: " ~ x|lower) }}{% endfor %}{% endif %}{% endmacro %}
+<section class="sheet" aria-labelledby="versus"><h2 id="versus">Before and after</h2>
+<table class="table versus">
+  <thead><tr><td></td>{% for r in pair %}<th scope="col">{{ "Before" if loop.first else "Now" }}<small><a class="name" href="/runs/{{ r.id }}">Run {{ r.id }}</a>, master version {{ r.master_id }}</small></th>{% endfor %}</tr></thead>
+  <tbody>{% for name, layer, key in (("Resume quality", "layer_a", "score"), ("Job match", "layer_b", "score"), ("File check", "layer_c", "overall")) %}
+  <tr><th scope="row">{{ name }}</th>{% for r in pair %}<td>{{ cell(r, layer, key) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+{% if reading and reading.changes %}<div class="reading"><p><b>The requirement list changed.</b> {% if reading.reused %}The run on the right used a saved reading by {{ reading.by }}, and your master or the matching rules can add to the list too.{% else %}The posting was read again{% if reading.by %} by {{ reading.by }}{% endif %}.{% endif %} Part of a difference in job match can come from this.</p>
+<details><summary>What changed ({{ reading.changes|length }})</summary><ul>{% for x in reading.changes %}<li>{{ x }}</li>{% endfor %}</ul></details></div>{% endif %}
+{% set rules = pair|selectattr("status", "equalto", "verified")|map(attribute="scores")|map(attribute="layer_a")|map(attribute="version", default=0)|unique|list %}
+{% if rules|length > 1 %}<p><b>These numbers can't be compared.</b> One run has the old scoring and the other the new one.</p>{% endif %}
+<p class="soft">Each score is shown as it was saved. If the scoring rules or your settings changed in between, part of a difference can come from that.</p>
+</section>

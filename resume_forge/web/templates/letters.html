@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Letters{% endblock %}
+{% block main %}
+<div class="title main"><div><h1>Letters</h1><p class="soft">A cover letter or message for a posting, from a resume you already have.</p></div>
+  <p class="actions"><a class="button" href="/convert">{{ icon("letters") }}Convert to cover letter</a></p></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if not master %}<section class="sheet {{ "failed" if problem else "empty" }}"><h2>{{ "Your master resume can't be used" if problem else "No master yet" }}</h2>
+  <p>{{ problem or "Every line of a letter is checked against your master resume. Upload it first." }}</p>
+  <p><a class="button primary" href="/master">Upload your resume</a></p></section>
+{% else %}
+<form method="post" action="/letters" enctype="multipart/form-data" data-once>
+<div class="ticks"><section class="sheet posting">
+  <label class="field jd">Job posting
+    <textarea name="jd" rows="19" maxlength="{{ longest }}" placeholder="Paste the whole posting here">{{ form.jd }}</textarea></label>
+  <div>
+    <label class="field">Or pick a text file (.txt) <input type="file" name="posting" accept=".txt,text/plain"></label>
+    <label class="field">Company <input name="company" value="{{ form.company }}" maxlength="120" autocomplete="off" aria-describedby="blank"></label>
+    <label class="field">Role <input name="role" value="{{ form.role }}" maxlength="120" autocomplete="off" aria-describedby="blank"></label>
+    <p class="soft" id="blank">Leave company or role empty to use the ones in the posting. The AI's reading is kept, so tailoring this posting later does not ask again.</p>
+    {% include "where_boxes.html" %}
+  </div>
+  <p class="go"><button data-doing="Starting" class="primary">Read the posting{{ icon("next") }}</button></p>
+</section></div>
+</form>
+{% endif %}
+{% if runs %}<section class="sheet" aria-labelledby="own"><h2 id="own">Bring your own cover letter</h2>
+  <p>For a resume you tailored earlier. Copy one request into a chat of yours, then paste the letter. No AI is asked from here.</p>
+  <form class="fields" method="get" action="/own-letter"><label class="wide">Run <select name="run">{% for r in runs %}<option value="{{ r.id }}">Run {{ r.id }}, {{ r.role or "no role" }}{% if r.company %}, {{ r.company }}{% endif %}, {{ r.created_at[:10] }}{{ ", unverified" if r.run_status != "verified" }}</option>{% endfor %}</select></label>
+    <button>Continue{{ icon("next") }}</button></form></section>{% endif %}
+{% if recent %}<section class="sheet" aria-labelledby="recent"><h2 id="recent">Recent letters</h2>
+  {% with letters = recent[:10] %}{% include "letter_list.html" %}{% endwith %}
+  {% if recent|length > 10 %}<p><a href="/?show=letters">All {{ recent|length }} in History</a></p>{% endif %}</section>{% endif %}
+{% endblock %}

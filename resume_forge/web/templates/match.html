@@ -1,0 +1,18 @@
+{# The job match: the number, what stands beside it, and the proof of every point. #}
+{% from "icons.html" import blocks, verdict %}
+{% set words = {"pass": "Met", "check": "Check", "fail": "Can't meet"} %}
+{% set kinds = {"job": "Job", "project": "Project", "lab": "Lab", "cert": "Certification", "coursework": "Coursework", "title": "Project name only", "skills": "Listed only", "missing": "Missing"} %}
+{# b: a saved job match (MatchResult.to_dict). #}
+{% macro figure(b) %}{% if b.score is none %}<p class="figure word">No number</p><p>{{ b.verdict }}</p>{% else %}<p class="figure">{{ b.score|score }} <small>{{ b.verdict }}</small></p>{{ blocks(b.terms or [], say=true) }}{{ blocks(b.terms or [], "preferred", true) }}{% endif %}
+    {% for f in b.hard_requirements if f.status == "fail" %}<p>{{ verdict("fail", "Can't meet: " ~ f.name|lower) }}</p>{% endfor %}{% endmacro %}
+{% macro beside(b) %}{% if b.hard_requirements %}<section class="sheet" aria-labelledby="hard"><h2 id="hard">Requirements beside the score</h2>
+  <ul class="proof lost">{% for f in b.hard_requirements %}<li><div class="margin">{{ verdict(f.status, words[f.status]) }}</div><div><h3>{{ f.name }}</h3><p>{{ f.detail|linked|upper_first }}</p></div></li>{% endfor %}</ul>
+  <p class="soft">These never change the number. They are answered from your resume and your <a href="/settings/profile">profile</a>, on this computer.</p></section>{% endif %}
+{% if b.not_stated %}<p class="soft note">{{ b.not_stated|join(". ") }}.</p>{% endif %}{% endmacro %}
+{% macro every(b, open=false) %}{% if b.terms %}<details class="sheet"{% if open %} open{% endif %}><summary>Every skill, its points and its proof ({{ b.terms|length }})</summary>
+  <ul class="proof evidence">{% for t in b.terms %}
+  <li><div class="margin {{ t.evidence }}"><span>{{ kinds[t.evidence] }}</span>{% if t.max %}<small>{{ t.points|score }} of {{ t.max|score }}</small>{% endif %}</div>
+    <div><h3>{{ t.term }}{% if t.group != "required" %} <small>preferred</small>{% endif %}</h3>
+      {% if t.also %}<p class="soft">Also named {{ t.also|join(", ") }}. It counts once.</p>{% endif %}
+      {% if t.text %}<p>{{ t.text }}</p>{% endif %}{% if t.via %}<p class="soft">Matched via {{ t.via }}</p>{% endif %}{% if t.more %}<p class="soft">{{ t.more }}</p>{% endif %}</div></li>{% endfor %}</ul></details>{% endif %}
+{% if b.also_named %}<p class="soft note">Also named in the posting, found by code and not scored: {{ b.also_named|join(", ") }}.</p>{% endif %}{% endmacro %}

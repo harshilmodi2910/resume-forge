@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "question_fields.html" import question_boxes with context %}
+{% block title %}Application question{% endblock %}
+{% block main %}
+<p><a class="back" href="{{ back }}">{{ icon("back") }}Back to the entry</a></p>
+<div class="title"><div><h1>Application question</h1></div></div>
+<p class="error" role="alert">{{ error }} Nothing was saved yet.</p>
+<form class="sheet questions" method="post" action="/questions/{{ key }}" data-once><input type="hidden" name="id" value="{{ id }}">{{ question_boxes(q) }}
+  <p class="actions"><button class="primary" data-doing="Saving">{{ icon("pass") }}Save</button></p></form>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% import "master_parts.html" as part with context %}
+{% block title %}Master{% endblock %}
+{% block main %}
+<div class="title main"><div><h1>Master resume</h1>{% if master %}<p class="soft">{{ part.count(master) }}</p>{% endif %}</div>
+  {% if master %}<p class="actions"><a class="button primary" href="/master/edit">Edit</a><a class="button" href="/master/download/docx">{{ icon("download") }}Word file</a><a class="button" href="/master/download/json">{{ icon("download") }}JSON file</a></p>{% endif %}</div>
+{% if done %}<p class="notice" role="status">{{ done }}</p>{% endif %}
+{% if error %}<p class="error lines" role="alert">{{ error }}</p>{% endif %}
+{% if problem %}<p class="error" role="alert">{{ problem }}</p>{% endif %}
+<section class="sheet" aria-labelledby="upload"><h2 id="upload">{{ "Upload a newer resume" if master else "Upload your resume" }}</h2>
+  {% if not master and not problem %}<p>There is no master resume yet. It holds everything you have done, and each application picks from it.</p>{% endif %}
+  <p class="soft">You see what was read and what differs before anything is saved. The file itself is only read.</p>
+  <form class="settings folder" method="post" action="/master/upload" enctype="multipart/form-data" data-once>
+    <label class="field">Resume (.docx up to 5 MB, or .pdf up to 10 MB) <input type="file" name="resume" accept=".docx,.pdf" required></label>
+    <button data-doing="Reading the file" class="primary">Read it</button></form>
+</section>
+{% if versions %}
+<section class="sheet" aria-labelledby="versions"><h2 id="versions">Versions</h2>
+  <ul class="proof">{% for v in versions %}
+  <li><div class="margin"><span>Version {{ v.id }}</span><small>{{ v.saved_at[:10] }}</small></div>
+    <div class="provider"><div>{% if v.id == now %}<b class="accent">Current</b>, {% endif %}{{ v.bullets }} bullets, used by {{ v.runs }} run{{ "" if v.runs == 1 else "s" }}<small>{{ (v.source_file or "")|file_name }}{% if v.note %}{{ ". " if v.source_file }}{{ v.note[0]|upper }}{{ v.note[1:] }}{% endif %}</small></div>
+      {% if v.id != now %}<form method="post" action="/master/versions/{{ v.id }}/use"><button aria-label="Use version {{ v.id }} again">Use again</button></form>{% endif %}</div></li>{% endfor %}</ul>
+  {% if master and not now %}<p class="soft">Your master is newer than these. It becomes a version with your next run or save.</p>{% endif %}
+  {% if versions|length > 1 %}<form class="fields" action="/master/compare" data-once>
+    {% for name, label, pick in (("a", "From", versions[1].id), ("b", "To", versions[0].id)) %}<label>{{ label }} <select name="{{ name }}">{% for v in versions %}<option value="{{ v.id }}"{% if v.id == pick %} selected{% endif %}>Version {{ v.id }}</option>{% endfor %}</select></label>{% endfor %}
+    <button data-doing="Comparing">Compare</button></form>{% endif %}
+</section>
+{% endif %}
+{% if master %}
+{{ part.wording(notes) }}
+<section class="sheet" aria-labelledby="holds"><h2 id="holds">What it holds</h2>{{ part.contents(master) }}</section>
+{% endif %}
+{% endblock %}

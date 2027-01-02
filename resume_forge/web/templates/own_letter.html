@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "steps.html" import steps %}
+{% block title %}Bring your own cover letter{% endblock %}
+{% block main %}
+{% if job %}{{ steps(7, job) }}{% endif %}
+<p><a class="back" href="{{ base }}{{ "/messages" if job }}">{{ icon("back") }}{{ "Cover letter step" if job else "Run " ~ r.id }}</a></p>
+<div class="title"><div><h1>Bring your own cover letter</h1>
+  <p class="soft">1 of 2: the request. Copy it into a chat of yours. Nothing is sent from here.</p></div>
+  {# The hidden one is first, so that Enter in a box still copies. #}
+  <p class="actions"><button form="own" name="do" value="copy" data-copies hidden>Copy</button>
+    <button form="own" name="do" value="continue">I already have the letter{{ icon("next") }}</button></p></div>
+{% if r.status != "verified" %}<section class="sheet failed" role="alert"><p><b>{{ warning }}</b></p></section>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form id="own" class="write request" method="post" action="{{ base }}/own-letter"{% if error %} data-dirty="yes"{% endif %}>
+<div class="ticks"><section class="sheet">
+  <p class="soft">Every box is optional. They are kept with this run.</p>
+  <label class="field">Why this company
+    <textarea name="why_company" rows="2" maxlength="{{ limits.why_company }}"{% if boxes.find_one %} readonly{% endif %}>{{ boxes.why_company }}</textarea></label>
+  <label class="tick"><input type="checkbox" name="find_one" value="yes" autocomplete="off" data-text="{{ find }}"{% if boxes.find_one %} checked{% endif %}><span>find one</span></label>
+  <label class="field">Why this role
+    <textarea name="why_role" rows="2" maxlength="{{ limits.why_role }}">{{ boxes.why_role }}</textarea></label>
+  <fieldset class="pair"><legend>Who it goes to</legend>
+    <label class="field">Recipient's name <input name="to_name" value="{{ boxes.to_name }}" maxlength="{{ limits.to_name }}" autocomplete="off"></label>
+    <label class="field">Recipient's title <input name="to_title" value="{{ boxes.to_title }}" maxlength="{{ limits.to_title }}" autocomplete="off"></label></fieldset>
+  {% if has_questions %}<label class="tick"><input type="checkbox" name="with_questions" value="yes" autocomplete="off" data-text="{{ questions_text }}"{% if boxes.with_questions %} checked{% endif %}><span>Add my application questions <small>Only the questions and their limits. Private ones are left out.</small></span></label>{% endif %}
+  {% if questions_left %}<p class="soft">Left out, because they are private: {{ questions_left|join("; ") }}</p>{% endif %}
+  {% if questions_problem %}<p class="soft">{{ questions_problem }}</p>{% endif %}
+</section></div>
+<section class="sheet" aria-labelledby="request"><h2 id="request">The request</h2>
+  <p class="soft">It has your employers' names and the whole posting, but not your phone, email, address or links.</p>
+  <pre class="log copy-block" tabindex="0" role="region" aria-label="The request">{% for box, text in parts %}{% if box %}<span data-box="{{ box }}">{{ text }}</span>{% else %}{{ text }}{% endif %}{% endfor %}</pre>
+  <p class="soft">Windows can sync copied text to your Microsoft account, if you turned that on in its clipboard settings.</p>
+  <div class="notice" id="copied" role="status" hidden><p>Copied, and your boxes are saved. <a href="{{ base }}/own-letter/text" data-own>Continue when you have the letter</a></p></div>
+  <p class="actions"><button data-doing="Copying" name="do" value="copy" data-copies>{{ icon("copy") }}Copy</button>
+    <button class="primary" name="do" value="continue">Continue{{ icon("next") }}</button></p>
+</section>
+</form>
+{% endblock %}

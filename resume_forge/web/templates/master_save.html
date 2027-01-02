@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% import "master_parts.html" as part with context %}
+{% block title %}Save your master{% endblock %}
+{% block main %}
+<p><a class="back keep" href="/master/edit/{{ token }}">{{ icon("back") }}Back to editing</a></p>
+<div class="title"><h1>Save your master</h1></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if same %}<section class="sheet"><p>Nothing was changed, so there is nothing to save.</p><p><a class="button" href="/master">Master resume</a></p></section>
+{% else %}
+<section class="sheet" aria-labelledby="summary"><h2 id="summary">What changed</h2>
+  <ul>{% for k, word in (("Added", "added"), ("Changed", "edited"), ("Removed", "removed"), ("Moved", "moved")) if n[k] %}<li>{{ n[k] }} bullet{{ "" if n[k] == 1 else "s" }} {{ word }}</li>{% endfor %}
+  {% if n.other %}<li>{{ n.other }} other line{{ "" if n.other == 1 else "s" }} changed</li>{% endif %}</ul>
+  <form method="post" action="/master/edit/{{ token }}/save" class="settings" data-once data-unsaved>
+    <label class="field">Note (optional), shown with this version <input name="note" value="{{ note }}" maxlength="{{ longest }}" placeholder="added Wazuh lab bullet" autocomplete="off"></label>
+    <div class="actions"><button data-doing="Saving" class="primary">Save this version</button><a class="button keep" href="/master/edit/{{ token }}">Back to editing</a></div></form></section>
+<section class="sheet" aria-labelledby="differs"><h2 id="differs">Line by line</h2>{{ part.differences(changed) }}</section>
+{% endif %}
+{% endblock %}

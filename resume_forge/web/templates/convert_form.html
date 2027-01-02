@@ -1,0 +1,14 @@
+{# The boxes of Convert to cover letter. Needs: form, longest, say (the button's words). #}
+<form class="write" method="post" action="/convert" data-once>
+  {% for k in ("run", "letter", "message", "own", "base") + (("company", "role", "to_name") if form.own else ()) if form[k] %}<input type="hidden" name="{{ k }}" value="{{ form[k] }}">{% endfor %}
+  <label class="field">The letter
+    <textarea name="body" rows="16" maxlength="{{ longest }}" aria-describedby="how-body">{{ form.body }}</textarea></label>
+  <p class="soft" id="how-body">An empty line starts a new paragraph. A greeting, a sign-off, a date and your contact details are taken out, because they are added here.</p>
+  {% if not form.own %}<fieldset class="pair"><legend>Who it is for</legend>
+    <label class="field">Company <input name="company" value="{{ form.company }}" maxlength="120" autocomplete="off"></label>
+    <label class="field">Role <input name="role" value="{{ form.role }}" maxlength="120" autocomplete="off"></label>
+    <label class="field all">Recipient's name (optional) <input name="to_name" value="{{ form.to_name }}" maxlength="120" autocomplete="off" aria-describedby="how-name">
+      <span id="how-name">Without a name, the letter starts with Dear Hiring Manager.</span></label>
+    {% if not form.run and not form.letter %}{% include "where_boxes.html" %}{% endif %}</fieldset>{% endif %}
+  <p class="actions"><button data-doing="Starting" class="primary">{{ say }}{{ icon("next") }}</button></p>
+</form>

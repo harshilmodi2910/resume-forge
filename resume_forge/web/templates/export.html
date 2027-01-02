@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "signs.html" import writing_check %}
+{% from "icons.html" import file_kind, icon, standing %}
+{% from "steps.html" import steps %}
+{% block title %}Export{% endblock %}
+{% block main %}
+{{ steps(8, job) }}
+<div class="title"><div><h1>Export</h1><p class="soft">{{ job.name }}</p>
+  <div class="pills">{{ standing(r.status == "verified", r.added) }}</div></div></div>
+{% if r.status != "verified" %}{% include "gate.html" %}{% endif %}
+{% set row = tracked(r.id) %}{% if row and row.pending %}<p class="notice" role="status">{{ row.pending }}</p>{% endif %}
+<div class="ticks"><section class="sheet"><h2>Your resume</h2>
+  <ul class="proof">{% for f in r.files %}<li><div class="margin"><span>{{ "Word" if f.kind == "docx" else f.kind|upper }}</span></div>
+    <div class="file"><span class="meta">{{ f.path|file_name }}</span><a class="button{{ " primary" if r.status == "verified" }}" href="/runs/{{ r.id }}/files/{{ f.kind }}">{{ icon("download") }}Download {{ file_kind(f.kind, r.status) }}</a></div></li>{% endfor %}</ul>
+</section></div>
+{{ writing_check(signs) }}
+<section class="sheet" aria-labelledby="letters"><h2 id="letters">Your cover letter{{ "s" if letters|length > 1 }}</h2>
+  {% for m in letters %}{% set state = "unverified" if m.status == "unverified" else "verified" %}<p><a class="name" href="{{ job.url }}/messages/{{ m.id }}">{{ message_name(m) }}</a>{% if m.recipient %} to {{ m.recipient }}{% endif %}</p>
+  <ul class="proof">{% for f in m.files %}<li><div class="margin"><span>{{ "Word" if f.kind == "docx" else f.kind|upper }}</span></div>
+    <div class="file"><span class="meta">{{ f.path|file_name }}</span><a class="button{{ " primary" if state == "verified" and loop.first and r.status == "verified" }}" href="/runs/{{ r.id }}/messages/{{ m.id }}/files/{{ f.kind }}">{{ icon("download") }}Download {{ file_kind(f.kind, state) }}</a></div></li>{% endfor %}</ul>
+  {% else %}<p>None yet. <a href="{{ job.url }}/messages">Add a cover letter</a></p>{% endfor %}</section>
+{% if r.status == "verified" %}
+<section class="sheet" aria-labelledby="applied"><h2 id="applied">Application</h2>
+  {% if applied %}
+  <p>Applied on <time>{{ applied[-1].date }}</time>{% if applied[-1].note %}: {{ applied[-1].note }}{% endif %}. Change the status later on the <a href="/runs/{{ r.id }}">run page</a>.</p>
+  {% else %}
+  <p>Record it once you have sent the resume. This only updates your History.</p>
+  <form class="fields" method="post" action="/runs/{{ r.id }}/status">
+    <input type="hidden" name="status" value="applied"><input type="hidden" name="next" value="{{ job.url }}/export">
+    <label>Date <input type="date" name="date" value="{{ today }}"></label>
+    <label class="wide">Note <input name="note"></label>
+    <button>{{ icon("pass") }}Mark as applied</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+<details class="sheet"><summary>Full report</summary><pre>{{ (r.report or "")|linked }}</pre></details>
+<p class="actions"><a class="button" href="{{ job.url }}/messages">{{ icon("back") }}Back to Cover letter</a>
+  <a class="button" href="/runs/{{ r.id }}">{{ icon("history") }}Open run {{ r.id }} in History</a></p>
+{% endblock %}

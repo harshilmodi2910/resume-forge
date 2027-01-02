@@ -1,0 +1,9 @@
+{# Who read the posting, and how its requirement list differs from an earlier run. Needs: reading. #}
+{% if reading and reading.by %}
+{% if reading.changes %}<section class="sheet" aria-labelledby="reading"><h2 id="reading">The requirement list changed</h2>
+  <p>{% if reading.reused %}A saved reading was used, but the list is not the one of <a href="/runs/{{ reading.run }}">run {{ reading.run }}</a>. Your master or the matching rules can add to it too.{% else %}The posting was read again by {{ reading.by }}, and the list is not the one of <a href="/runs/{{ reading.run }}">run {{ reading.run }}</a>.{% endif %}
+    Part of a difference in job match can come from this.</p>
+  <ul>{% for x in reading.changes %}<li>{{ x }}</li>{% endfor %}</ul>
+  <p class="soft">Before: {{ reading.counts[0][0] }} required and {{ reading.counts[0][1] }} preferred. Now: {{ reading.counts[1][0] }} required and {{ reading.counts[1][1] }} preferred.</p></section>
+{% else %}<p class="soft note">{% if reading.reused %}The saved reading of this posting was used{% if reading.saved %}, from {{ reading.saved }}{% endif %}, by {{ reading.by }}.{% else %}The posting was read by {{ reading.by }}. This reading is used again next time.{% endif %}</p>{% endif %}
+{% endif %}

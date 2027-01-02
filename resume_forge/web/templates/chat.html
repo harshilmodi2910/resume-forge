@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "signs.html" import found_in %}
+{% from "icons.html" import icon, verdict %}
+{% set letter = c.letter_id %}
+{% block title %}Paste from AI chat{% endblock %}
+{% macro facts_of(r) %}
+      {% for x in r.problems %}<small class="error">{{ x }}</small>{% endfor %}
+      {% if r.problems and r.master %}<small>{{ "Approved" if r.key.startswith("skills") else "Master" }}: {{ r.master }}</small>{% endif %}
+      {% for x in r.facts %}<small>{{ x }}</small>{% endfor %}
+      {% for x in r.notes %}<small>{{ x }}</small>{% endfor %}{% endmacro %}
+{% macro group(g) %}
+<section class="sheet written{{ " failed" if g.problems }}{{ " fine" if not g.problems and not g.rows|selectattr("problems")|list }}"><h2>{{ g.title }}</h2>
+  {% for x in g.problems %}<p class="error">{{ x }}</p>{% endfor %}
+  {% if g.rows %}<ul class="proof sources">{% for r in g.rows %}<li{% if not r.problems %} class="fine"{% endif %}><div class="margin">{{ verdict("fail", "Failed") if r.problems else verdict("", "Added") if r.fixed else verdict("pass", "Passed") }}<small>{{ r.label }}</small></div>
+    <div>{% if r.fixed %}<p>{{ r.text }}</p>{% else %}<textarea name="text.{{ r.key }}" rows="{{ 1 + r.text|length // 90 }}" aria-label="{{ g.title }}, {{ r.label }}"{% if r.problems %} aria-invalid="true"{% endif %}>{{ r.text }}</textarea>{% endif %}
+      {% if r.sources is not none %}<label class="ids">Sources <input name="sources.{{ r.key }}" value="{{ r.sources }}" autocomplete="off" spellcheck="false"></label>{% endif %}
+      {{ facts_of(r) }}
+      {% if not r.fixed %}<p class="actions">{% if r.back and r.text != r.master %}<button name="action" value="master:{{ r.key }}">{{ r.back }}</button>{% endif %}
+        {% if r.key != "summary" %}<button name="action" value="remove:{{ r.key }}" aria-label="Remove {{ r.label }}">{{ icon("remove") }}Remove</button>{% endif %}</p>{% endif %}</div></li>{% endfor %}</ul>{% endif %}
+  {% for x in g.notes %}<p class="soft">{{ x }}</p>{% endfor %}
+  {% if g.add %}<details{% if g.problems %} open{% endif %}><summary>Put something in</summary><ul class="proof">{% for i, text in g.add %}<li><div class="margin"><button name="action" value="add:{{ i }}" aria-label="Add {{ i }}">{{ icon("add") }}Add</button></div><p>{{ text }}</p></li>{% endfor %}</ul></details>{% endif %}
+  {% if g.key %}<p class="actions"><button name="action" value="remove:{{ g.key }}">{{ icon("remove") }}Take {{ g.title }} off</button></p>{% endif %}
+</section>{% endmacro %}
+{% macro the_block() %}<div class="copying"><pre class="log copy-block" tabindex="0" role="region" aria-label="The text for the AI chat">{{ c.block }}</pre>
+  <p class="actions"><button type="button" class="copy" hidden><span><span class="before">{{ icon("copy") }}Copy</span><span class="after">{{ icon("pass") }}Copied</span></span></button><span class="unseen" role="status"></span></p></div>{% endmacro %}
+{% block main %}
+<p><a class="back" href="/paste">{{ icon("back") }}Paste from AI chat</a></p>
+<div class="title"><div><h1>{{ "Cover letter from AI chat" if letter else "Resume from AI chat" if c.answer else "Paste from AI chat" }}</h1>
+  <p class="soft">{{ c.role or "The open role" }}{% if c.company %}, {{ c.company }}{% endif %}. Block {{ c.code }}, copied on {{ c.created_at[:10] }}</p>
+  {% if c.run_id %}<p class="soft">Already used for <a href="/runs/{{ c.run_id }}">run {{ c.run_id }}</a>.</p>{% elif c.message_id %}<p class="soft">Already used for <a href="/letters/{{ c.letter_id }}/messages/{{ c.message_id }}">this letter</a>.</p>{% endif %}</div></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if left and not stale %}
+<section class="sheet failed" role="alert" aria-labelledby="left"><h2 id="left">This text still has leftovers</h2>
+  <p>They look like placeholders, or like something a chat left behind. No files are made yet. Fix them below, or go on.</p>
+  {{ found_in(left) }}
+  <form class="actions" method="post" action="/paste/{{ c.id }}" data-once><input type="hidden" name="seen" value="{{ seen }}"><input type="hidden" name="sure" value="{{ seen }}">
+    <button name="action" value="build" data-doing="Starting">Build the files anyway{{ icon("next") }}</button></form></section>
+{% endif %}
+{% if not_copied %}<p class="notice" role="status">Not in the text, because they are private: {{ not_copied|join("; ") }}</p>{% endif %}
+{% if stale %}
+<section class="sheet failed"><h2>This block is out of date</h2><p>{{ stale }}</p>
+  <form method="post" action="/paste/{{ c.id }}/new" data-once><button data-doing="Making it" class="primary">Make a new block{{ icon("next") }}</button></form>
+  <p class="soft">It starts at Skills with the same posting. The AI is not asked.</p></section>
+{% else %}
+{% if problems %}<section class="sheet failed" role="alert"><h2>This answer can't be used</h2><ul>{% for x in problems %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
+{% if not c.answer or problems %}
+<section class="sheet" aria-labelledby="copy"><h2 id="copy">1. Paste this text into an AI chat</h2>
+  <p class="soft">It has no contact details and no employer names. Nothing is sent from here. Windows can sync copied text to your Microsoft account, if you turned that on in its clipboard settings.</p>
+  {{ the_block() }}</section>
+<form method="post" action="/paste/{{ c.id }}" data-once><section class="sheet"><h2>2. Paste the whole answer here</h2>
+  <label class="field">The answer <textarea name="answer" rows="12" maxlength="{{ longest }}" spellcheck="false">{{ pasted }}</textarea></label>
+  <button data-doing="Checking" class="primary" name="action" value="paste">Check it{{ icon("next") }}</button></section></form>
+{% else %}
+<form class="checked" method="post" action="/paste/{{ c.id }}" data-once><input type="hidden" name="seen" value="{{ seen }}">
+  <button class="unseen" name="action" value="check" tabindex="-1" aria-hidden="true">Check again</button>
+  {% set groups = found.resume + ([found.letter] if found.letter else []) %}
+  {% set bad = groups|map(attribute="rows")|sum(start=[])|selectattr("problems")|list|length %}
+  {% set wrong = groups|selectattr("problems")|list|length %}
+  {% set status %}{% if bad or not wrong %}{{ bad }} of {{ found.lines }} lines need{{ "s" if bad == 1 }} a fix{% endif %}{% if wrong %}{{ ", and " if bad }}{{ wrong }} section{{ "s" if wrong != 1 }} need{{ "s" if wrong == 1 }} a fix{% endif %}{% endset %}
+  {% if bad or wrong %}<div class="only"><p>{{ status }}</p><label class="tick"><input type="checkbox" id="only" checked>Show only these</label></div>{% endif %}
+  {% for g in found.resume %}{{ group(g) }}{% endfor %}
+  {% if found.letter %}{{ group(found.letter) }}{% elif not letter %}<p class="soft">The answer has no cover letter.</p>{% endif %}
+  <div class="sheet total"><p role="status">
+      {%- if bad or wrong %}{{ status }}.{% if found.letter_failed %} A letter that still fails can be saved, and stays marked as unverified.{% endif %}{% else %}All {{ found.lines }} lines pass.{% endif %}</p>
+    <div class="actions"><button data-doing="Checking" name="action" value="check">Check again</button>
+      {% if letter %}<button data-doing="Starting" class="primary" name="action" value="build">Make the letter{{ " (unverified)" if found.letter_failed }}{{ icon("next") }}</button>
+      {% else %}<button data-doing="Starting" class="primary" name="action" value="build"{% if found.resume_failed %} disabled{% endif %}>Build the files{{ icon("next") }}</button>{% endif %}</div></div>
+</form>
+<details class="sheet"><summary>Edit the whole answer, or paste another one</summary>
+  <form method="post" action="/paste/{{ c.id }}" data-once><p class="soft">Here you can also change the order: the order in the lists is the order on the page.</p>
+    <label class="field">The answer <textarea class="code" name="answer" rows="18" maxlength="{{ longest }}" spellcheck="false">{{ whole }}</textarea></label>
+    <button data-doing="Checking" name="action" value="paste">Check it</button></form></details>
+<details class="sheet"><summary>The text you copied</summary>{{ the_block() }}</details>
+{% endif %}
+{% endif %}
+<details class="sheet"><summary>Delete this block</summary>
+  <form method="post" action="/paste/{{ c.id }}/delete"><input type="hidden" name="sure" value="yes">
+    <p>The copied text and the pasted answer are removed from History. A run or letter made from it stays. This can't be undone.</p><button class="danger">Delete it</button></form></details>
+{% endblock %}

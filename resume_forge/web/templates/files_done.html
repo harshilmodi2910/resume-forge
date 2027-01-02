@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "signs.html" import writing_check %}
+{% from "checks.html" import checks %}
+{% from "icons.html" import icon, standing, verdict %}
+{% block title %}Your files{% endblock %}
+{% block body %} class="wide"{% endblock %}
+{% macro listed(items) %}<ul>{% for x in items %}<li>{{ x[0]|upper }}{{ x[1:] }}</li>{% endfor %}</ul>{% endmacro %}
+{% set own = "/paste/files/" ~ m.id %}
+{% set resume, letter = m.data.resume, m.data.letter %}
+{% set new = m.data.not_scored is defined %}
+{% block main %}
+<p><a class="back" href="/paste/files">{{ icon("back") }}Just want file</a></p>
+<div class="title"><div><h1>Your files</h1>
+  <p class="soft">{{ m.role or "The open role" }}{% if m.company %}, {{ m.company }}{% endif %}</p>
+  {% if new %}<p>{{ label }}</p>{% if m.data.look is not none and resume %}<div class="pills">{{ standing(not m.data.look, m.data.added, m.data.look) }}</div>{% endif %}
+  {% else %}<p>{{ mark }}</p>{% endif %}
+  {% if m.earlier_id %}<p class="soft">Made again from <a href="/paste/files/{{ m.earlier_id }}">an earlier version</a>, which is kept.</p>{% endif %}</div></div>
+{% if resume and resume.cut %}<p class="notice" role="status">The resume is too long for {{ (resume.limit or 2)|pages }}. Cut about {{ resume.cut }} line{{ "" if resume.cut == 1 else "s" }}. Nothing was left out.</p>{% endif %}
+{% if letter and letter.pasted.pages > 1 %}<p class="notice" role="status">Cover letter: {{ letter.style_notes[0] }}</p>{% endif %}
+{% if new %}
+{% if m.data.score %}{% set s = m.data.score %}
+{% if m.data.again %}<p class="notice long" role="status">Scoring again did not work: {{ m.data.again }} These are the earlier scores.</p>
+{% elif m.data.older %}<p class="notice" role="status">This was checked again after it was scored. Press Score again to bring the scores up to date.</p>{% endif %}
+{% include "scores.html" %}
+{% if m.data.old_score %}<details class="sheet"><summary>The earlier scores, by the old scoring</summary>
+<p class="soft">The rules have changed since, so these can't be compared with the ones above.</p>
+{% with s = m.data.old_score %}{% include "scores.html" %}{% endwith %}</details>{% endif %}
+{% set reading = m.data.reading %}{% include "reading.html" %}
+{% else %}<section class="sheet" aria-labelledby="scores"><h2 id="scores">Not scored: {{ m.data.not_scored.split(". ")[0] }}</h2>
+  {% if ". " in m.data.not_scored %}<p class="long">{{ m.data.not_scored.split(". ", 1)[1]|linked }}</p>{% endif %}
+  <p class="soft">{% if not resume %}Only a resume is scored.{% elif m.form.posting %}The files are fine. You can score them again without making them again.{% else %}To score this resume, add the job posting under "Edit the text and make it again".{% endif %}</p></section>{% endif %}
+{% if resume and m.form.posting %}<form class="actions again" method="post" action="{{ own }}/score" data-once><button data-doing="Starting">{{ icon("score") }}Score again</button>
+  <span class="soft">Checks and scores this resume again. The files stay as they are.</span></form>{% endif %}
+{% endif %}
+<div class="beside">
+<div>
+<section class="sheet" aria-labelledby="files"><h2 id="files">Files</h2>
+  <ul class="proof">{% for what, name in (("resume", "Resume"), ("letter", "Cover letter")) if what ~ "_docx" in kinds %}<li><div class="margin"><span>{{ name }}</span></div>
+    <div class="actions">{% for k in ("docx", "pdf") %}<a class="button{{ " primary" if loop.first }}" href="{{ own }}/files/{{ what }}_{{ k }}" aria-label="Download the {{ name|lower }} as .{{ k }}">{{ icon("download") }}.{{ k }}</a>{% endfor %}</div></li>{% endfor %}</ul></section>
+{% with owner = "M" ~ m.id %}{% include "questions.html" %}{% endwith %}
+{% with owner = "M" ~ m.id %}{% include "tracked.html" %}{% endwith %}
+<details class="sheet"><summary>Edit the text and make it again</summary>{% set say = "Make them again" %}{% include "files_form.html" %}</details>
+{% if missing %}<section class="sheet" aria-labelledby="missing"><h2 id="missing">Not in your master</h2>
+  <p><b>{{ missing|join(", ") }}</b></p>
+  <p class="soft">Be ready to talk about these. They are on this resume because they were in your text.{% if new and m.data.score %} In the job match, each counts no more than your skills line.{% endif %}</p>
+  {% if to_learn %}<form class="actions" method="post" action="{{ own }}/learn" data-once><button data-doing="Adding">{{ icon("add") }}Add these to my learning list</button></form>
+  {% else %}<p>{{ verdict("pass", "On your learning list") }} <a href="/skills#learn">See the list</a></p>{% endif %}</section>{% endif %}
+{{ writing_check(signs) }}
+{% if m.data.letter_check %}<section class="sheet" aria-labelledby="letter-check"><h2 id="letter-check">Letter check</h2>
+  {{ checks(m.data.letter_check|rejectattr("name", "equalto", "Banned phrases")|list) }}
+  <p class="soft">Only warnings. The letter is not checked against your master.</p></section>{% endif %}
+<section class="sheet" aria-labelledby="notes"><h2 id="notes">Notes</h2>
+  {% if resume %}{% if letter %}<h3>Resume</h3>{% endif %}{% if resume.notes %}{{ listed(resume.notes) }}{% else %}<p>None.</p>{% endif %}{% endif %}
+  {% if letter %}{% if resume %}<h3>Cover letter</h3>{% endif %}{% set seen = (m.data.letter_check or [])|rejectattr("ok")|map(attribute="said")|list %}{% set others = letter.style_notes|reject("in", seen)|reject("banned_note")|list %}{% if others %}{{ listed(others) }}{% else %}<p>None.</p>{% endif %}{% endif %}
+  <p class="soft">These are only notes. Nothing was changed or blocked.</p></section>
+{% if resume %}<section class="sheet" aria-labelledby="fitted"><h2 id="fitted">To fit {{ (resume.limit or 2)|pages }}</h2>
+  {% if resume.adjustments %}{{ listed(resume.adjustments) }}
+  {% if resume.cut %}<p>These are the limits, so the resume stays readable. It still takes {{ resume.pages }} pages.</p>{% endif %}
+  {% else %}<p>Nothing had to change.</p>{% endif %}</section>{% endif %}
+{% if letter %}<section class="sheet" aria-labelledby="letter-fitted"><h2 id="letter-fitted">To fit the letter on one page</h2>
+  {% if letter.pasted.adjustments %}{{ listed(letter.pasted.adjustments) }}{% else %}<p>Nothing had to change.</p>{% endif %}</section>{% endif %}
+{% if resume and resume.ignored or letter and letter.pasted.removed %}<details class="sheet"><summary>Left out of your text</summary>
+  <ul class="proof">{% for x in resume.ignored if resume %}<li><div class="margin"><span>Resume</span></div><div>{{ x }}</div></li>{% endfor %}
+  {% for what, text in letter.pasted.removed if letter %}<li><div class="margin"><span>{{ what }}</span></div><div>{{ text }}</div></li>{% endfor %}</ul>
+  <p class="soft">Contact details, certifications and education come from your master.</p></details>{% endif %}
+{% if resume %}<section class="sheet" id="checked" aria-labelledby="check"><h2 id="check">{{ "Checked against your master" if m.checked is not none else "Check against master" }}</h2>
+  {% if m.checked is not none %}{% set all = m.checked|map(attribute="status")|list %}
+  <p>{{ all.count("pass") }} line{{ "" if all.count("pass") == 1 else "s" }} passed, {{ all.count("look") }} to look at, {{ all.count("none") }} without a close match.</p>
+  <ul class="proof">{% for x in m.checked|sort(attribute="order") %}<li><div class="margin">{{ verdict("pass" if x.status == "pass" else "warn", {"pass": "Passed", "look": "Look", "none": "No match"}[x.status]) }}<small>{{ x.where }}{% if x.number %}, {{ x.number }}{% endif %}</small></div>
+    <div><p>{{ x.text }}</p>{% if x.status == "look" %}<small>Closest in your master: {{ x.source }}</small>{{ listed(x.problems) }}{% elif x.status == "none" %}{% if x.number %}<small>No bullet in your master is close to this one.</small>{% elif x.problems %}{{ listed(x.problems) }}{% else %}<small>No job in your master matches this line.</small>{% endif %}{% endif %}</div></li>{% endfor %}</ul>
+  <p class="soft">These are only notes. The files stay as they are.</p>
+  {% else %}<p class="soft">Compares each bullet with its closest one in your master. The results are only notes.</p>{% endif %}
+  <form class="actions" method="post" action="{{ own }}/check" data-once><button data-doing="Checking">{{ icon("pass") }}{{ "Check again" if m.checked is not none else "Check against master" }}</button></form></section>{% endif %}
+<details class="sheet"><summary>Delete these files</summary>
+  <form method="post" action="{{ own }}/delete"><input type="hidden" name="sure" value="yes">
+    <p>They are removed from History, with the text you pasted and your application answers. Copies in the output folder stay. This can't be undone.</p>
+    {% set a = tracked("M" ~ m.id) %}{% if a and a.date %}
+    <p>{{ "Its row in the Tracker stays, because other History entries are in it." if a.others else "Its row in the Tracker goes too, with its follow-up date and notes." }}</p>{% endif %}
+    <button>Delete them</button></form></details>
+</div>
+<section class="pdf" aria-label="The PDFs">
+  {% if pages|length > 1 %}<p class="actions which" hidden>{% for what in pages %}<button type="button" aria-pressed="{{ "true" if loop.first else "false" }}" data-shows="{{ what }}">{{ "Resume" if what == "resume" else "Cover letter" }}</button>{% endfor %}</p>{% endif %}
+  {% for what, sizes in pages.items() %}{% set name = "resume" if what == "resume" else "cover letter" %}<div data-file="{{ what }}">{% for w, h in sizes %}
+  <figure><img src="{{ own }}/pages/{{ what }}/{{ loop.index }}" width="{{ w }}" height="{{ h }}" alt="Page {{ loop.index }} of {{ sizes|length }} of your {{ name }}"><figcaption>{{ name|capitalize }}, page {{ loop.index }} of {{ sizes|length }}</figcaption></figure>
+  {% else %}<p>The PDF of the {{ name }} could not be shown here. Download it to check it.</p>{% endfor %}</div>{% endfor %}</section>
+</div>
+{% endblock %}

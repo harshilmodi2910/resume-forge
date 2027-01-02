@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "question_fields.html" import limit_boxes with context %}
+{% from "icons.html" import icon, pill, verdict %}
+{% from "steps.html" import steps %}
+{% block title %}Skills{% endblock %}
+{% block main %}
+{{ steps(2, job) }}
+<div class="title"><div><h1>Skills</h1><p class="soft">{{ job.name }}{% if job.form.again %}, re-tailored from <a href="/runs/{{ job.form.again }}">run {{ job.form.again }}</a>{% endif %}</p></div></div>
+{% if job.form.key_note %}<p class="notice" role="status">{{ job.form.key_note }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<p>Only the ticked skills appear on this resume. Skills the posting requires are locked.</p>
+{% if review.line_only_required() %}
+<section class="sheet"><h2>Be ready to talk about these</h2>
+  <p>{{ review.line_only_required()|join(", ") }}</p>
+  <p class="soft">The posting requires them, and only your skills line shows them.</p></section>
+{% endif %}
+{% if ask is not none and not review.gaps[ask].added %}{% set g = review.gaps[ask] %}
+<dialog id="ask-first" open aria-labelledby="ask-title"><h2 id="ask-title">Add {{ g.term }} to this resume?</h2>
+  <p>This skill isn't in your master. Add it to this resume anyway?</p>
+  <p class="soft">It goes in the skills section of this resume only, under {{ g.label }}, and on your learning list. This is asked once for each application.</p>
+  <form class="actions" method="post" action="{{ job.url }}/skills/missing" data-once><button class="primary" name="sure" value="{{ ask }}">Add it</button>
+    <a class="button" href="{{ job.url }}/skills#missing" data-close>Cancel</a></form></dialog>
+{% endif %}
+<form method="post" action="{{ job.url }}/skills" data-once data-count="{{ job.url }}/skills/count">
+<button class="unseen" disabled aria-hidden="true">Enter does nothing here</button>
+{% if review.gaps %}
+<section class="sheet" id="missing" aria-labelledby="missing-title"><h2 id="missing-title">Not in your master</h2>
+  <p class="soft">The posting asks for these. Nothing here is on your resume unless you add it.</p>
+  <ul class="proof evidence">{% for g in review.gaps %}{% set n = loop.index0 %}<li><div class="margin"><span>{{ g.group|capitalize }}</span></div>
+    <div><h3>{{ g.term }}</h3>{% if g.label %}<small>{{ "In" if g.added else "Would go in" }} {{ g.label }}</small>{% endif %}
+    <p class="actions">{% if g.added %}<span>{{ pill("warn", "On this resume, without proof") }}</span>
+      <button formaction="{{ job.url }}/skills/missing" name="off" value="{{ n }}" aria-label="Take {{ g.term }} off this resume">Take it off this resume</button>
+      {%- else %}{% if g.term|lower in learning %}<span>{{ verdict("pass", "On your learning list") }}</span>
+      {% else %}<button formaction="{{ job.url }}/skills/missing" name="learn" value="{{ n }}" aria-label="Add {{ g.term }} to my learning list">{{ icon("add") }}Add to my learning list</button>
+      {% endif %}<button formaction="{{ job.url }}/skills/missing" name="add" value="{{ n }}" aria-label="Add {{ g.term }} to resume">{{ icon("add") }}Add to resume</button>{% endif %}</p></div></li>{% endfor %}</ul></section>
+{% endif %}
+<div class="ticks"><div class="sheet skills">
+  {% for sid, rows in groups.items() %}
+  <fieldset><legend>{{ review.labels[sid] }}</legend>
+    {% for r in rows %}
+    <label class="tick{{ " locked" if r.locked }}"><input type="checkbox" name="skill" value="{{ r.num }}"{% if r.include %} checked{% endif %}{% if r.locked %} disabled{% endif %}>
+      <span>{{ r.item }}{% if r.locked %} <b>{{ icon("lock") }}Locked</b>{% endif %}
+        <small>{{ r.jd|replace("not in JD", "not in the posting")|capitalize }}{% if r.jd_term and r.jd_term|lower != r.item|lower %} ({{ r.jd_term }}){% endif %}. Evidence: {{ r.evidence }}.
+        {%- if not r.locked %} Suggested {{ "on" if r.suggested else "off" }}: {{ r.reason|replace("the JD", "the posting") }}.{% endif %}</small></span></label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+</div></div>
+<section class="sheet" aria-labelledby="letter"><h2 id="letter">For a cover letter written in an AI chat</h2>
+  <p class="soft">Every box is optional. Only Copy for AI chat uses them.</p>
+  {% for name, label in boxes.items() %}<label class="field">{{ label }} <textarea name="{{ name }}" rows="2" maxlength="2000">{{ job.boxes[name] }}</textarea></label>
+  {% endfor %}
+  <p class="soft">Copy for AI chat copies one text for an AI chat. Windows can sync copied text to your Microsoft account, if you turned that on in its clipboard settings.</p></section>
+<section class="sheet questions" aria-labelledby="asked"><h2 id="asked">Application questions</h2>
+  <p class="soft">Optional: what the application form asks. Copy for AI chat adds each question with its limit, so the AI writes within it. They are saved with the application once it is built. Private questions, and those on work authorization, sponsorship, clearance, salary or the voluntary ones, are never copied.</p>
+  {% for q in job.questions + [{}, {}] %}<fieldset class="asks"><legend>Question {{ loop.index }}</legend>
+    <label class="field">Question <textarea name="q_question" rows="2" maxlength="{{ longest_question }}">
+{{ q.question or "" }}</textarea></label>
+    {{ limit_boxes(q, "", "q_") }}
+    <label class="tick"><input type="checkbox" name="q_private" value="{{ loop.index0 }}"{% if q.private %} checked{% endif %}><span>Private</span></label></fieldset>{% endfor %}
+  <p class="actions"><button name="action" value="question">{{ icon("add") }}Add another question</button></p></section>
+{% if over %}
+<section class="sheet failed" role="alert" id="over"><h2>Your Skills section is over the limit</h2>
+  <p>It takes about {{ over[0] }} lines, and your limit is {{ review.line_cap }}. The suggestion takes {{ over[1] }}. You can untick skills above{% if review.added() %}, take off a skill you added{% endif %}, go back to the suggestion, or keep every skill you ticked.</p>
+  <div class="actions"><button name="action" value="reset">Back to the suggestion</button>
+    <button data-doing="Starting" name="action" value="keep">Keep them all and tailor{{ icon("next") }}</button></div></section>
+{% endif %}
+{% set resume = true %}{% include "chat_copy.html" %}
+<div class="sheet total">
+  <p role="status" id="total">{{ summary }}</p>
+  <div class="actions"><button name="action" value="reset">Reset to suggestions</button>
+    <button data-doing="Copying" name="action" value="chat" data-copies>{{ icon("copy") }}Copy for AI chat</button>
+    <button data-doing="Starting" class="primary" name="action" value="continue">Tailor with AI{{ icon("next") }}</button></div>
+</div>
+</form>
+{% endblock %}

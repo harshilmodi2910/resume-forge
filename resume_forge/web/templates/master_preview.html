@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Preview{% endblock %}
+{% block head %}{% if s.state == "working" %}<noscript><meta http-equiv="refresh" content="3"></noscript>
+{% endif %}{% endblock %}
+{% block main %}
+<div class="title"><div><h1>Preview of your master</h1><p class="soft">This is not saved. Your edits are still open in the editor's tab.</p>
+  <p class="soft">Your master holds everything, so it can run past {{ limit }}. Tailored resumes are fit to {{ limit }}.</p></div>
+  {% if job.finished %}<p class="actions"><a class="button" href="{{ job.url }}/files/docx">{{ icon("download") }}Word file</a><a class="button" href="{{ job.url }}/files/pdf">{{ icon("download") }}PDF</a></p>
+  {% else %}<p class="soft meta"><span id="seconds">{{ s.seconds }}</span> seconds</p>{% endif %}</div>
+{% if s.state == "failed" %}<section class="sheet failed" role="alert"><h2>The preview stopped</h2><p>{{ job.error|linked }}</p></section>
+<form class="actions note" method="post" action="{{ job.url }}/retry" data-once><button class="primary" data-doing="Starting">Try again</button></form>{% endif %}
+{% if job.finished %}<section class="pdf" aria-label="The PDF">{% for w, h in pages %}
+  <figure><img src="{{ job.url }}/pages/{{ loop.index }}" width="{{ w }}" height="{{ h }}" alt="Page {{ loop.index }} of {{ pages|length }} of your master"><figcaption>Page {{ loop.index }} of {{ pages|length }}</figcaption></figure>
+  {% else %}<p>The PDF could not be shown here. Download it to check it.</p>{% endfor %}</section>
+{% else %}{% include "stages.html" %}{% endif %}
+{% endblock %}

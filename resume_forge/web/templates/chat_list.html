@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Paste from AI chat{% endblock %}
+{% block main %}
+<div class="title main"><div><h1>Paste from AI chat</h1><p class="soft">The AI writes in a chat, and this page checks every line. The AI providers in Settings are not asked for that.</p></div>
+  <p class="actions"><a class="button" href="/paste/files">{{ icon("download") }}Just want file</a><a class="button" href="/convert">{{ icon("letters") }}Convert to cover letter</a></p></div>
+<p class="soft">Just want file makes the Word and PDF files of a resume and a cover letter you wrote in a chat. They are checked against your master, and the resume is scored for the posting. Just want file sends only the posting, to the AI providers in Settings. Convert to cover letter is for a letter in plain text. It gets your header and is fitted to one page, and nothing in it is checked against your master.</p>
+{% if problems %}<section class="sheet failed" role="alert"><h2>This answer can't be used</h2><ul>{% for x in problems %}<li>{{ x }}</li>{% endfor %}</ul></section>{% endif %}
+{% if chats %}
+<form method="post" action="/paste" data-once><div class="ticks"><section class="sheet">
+  <label class="field">Paste the whole answer here
+    <textarea name="answer" rows="10" maxlength="{{ longest }}" spellcheck="false">{{ pasted }}</textarea></label>
+  <button data-doing="Checking" class="primary">Check it{{ icon("next") }}</button></section></div></form>
+<section class="sheet" aria-labelledby="waiting"><h2 id="waiting">Copied, and not used yet</h2>
+  <ul class="proof">{% for c in chats %}<li><div class="margin"><time>{{ c.created_at[:10] }}</time></div>
+    <div><p><a class="name" href="/paste/{{ c.id }}">{{ c.role or "The open role" }}{% if c.company %}, {{ c.company }}{% endif %}</a></p>
+      <small>{{ "Cover letter only" if c.letter_id else "Resume and cover letter" }}, block {{ c.code }}, {{ "answer pasted" if c.answered_at else "waiting for the answer" }}</small></div></li>{% endfor %}</ul></section>
+{% else %}
+<div class="ticks"><section class="sheet empty"><h2>Nothing copied yet</h2>
+  <p>Read a posting, then press Copy for AI chat on the Skills page. For a cover letter alone, use the button on the Letters tab.</p>
+  <p class="actions"><a class="button primary" href="/new">{{ icon("add") }}New application</a><a class="button" href="/letters">{{ icon("letters") }}Letters</a></p></section></div>
+{% endif %}
+{% endblock %}

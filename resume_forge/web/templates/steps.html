@@ -1,0 +1,12 @@
+{# Where you are in the wizard, with a way to the other steps that can be opened now. #}
+{% macro steps(now, job=None) -%}
+{% set names = ["Job posting", "Skills", "Tailor", "Score", "Improve", "Review", "Cover letter", "Export"] %}
+<p class="step-now">Step {{ now }} of {{ names|length }}: {{ names[now - 1] }}</p>
+<ol class="steps" aria-label="Steps">
+  {% for n in names %}{% set step = "messages" if n == "Cover letter" else n|lower %}<li{% if loop.index == now %} aria-current="step"{% elif loop.index < now %} class="past"{% endif %}>
+    <span class="dot" aria-hidden="true">{{ loop.index }}</span>
+    {%- if job and loop.index != now and step in ("skills", "score", "improve", "review", "messages", "export") and job.reached(step) %}<a href="{{ job.url }}/{{ step }}">{{ n }}</a>{% else %}{{ n }}{% endif %}
+    {%- if loop.index < now %}<span class="unseen"> (done)</span>{% endif %}</li>
+  {% endfor %}
+</ol>
+{%- endmacro %}

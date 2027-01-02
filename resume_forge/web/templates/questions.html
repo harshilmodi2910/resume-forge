@@ -1,0 +1,32 @@
+{# The questions of the application form, with the answers you sent. Needs: owner. #}
+{% from "icons.html" import icon, verdict %}
+{% from "question_fields.html" import count_line, question_boxes with context %}
+{% set asked_here = asked(owner) %}{% set at = "/questions/" ~ asked_here.key %}
+<section class="sheet questions" aria-labelledby="questions"><h2 id="questions">Application questions</h2>
+  {% if asked_here.bank_problem %}<p class="notice" role="status">Your Answer bank could not be read, so years are not compared. <a href="/answers">Open the Answer bank</a></p>{% endif %}
+  {% macro answer_of(q) %}<pre class="copy-text" tabindex="0" role="region" aria-label="Your answer" data-copy>
+{{ q.answer }}</pre>{% endmacro %}
+  {% macro checks_of(q) %}{% if q.checks %}<ul class="found">{% for x in q.checks %}<li>{{ verdict(x.tone, "Leftover" if x.tone == "fail" else "Wording" if x.kind == "writing" else "Check") }}
+      <div><b>{{ x.found|wrapping }}</b>{% if x.against %} <small>{{ x.against|wrapping }}</small>{% endif %}{% if x.sentence and x.sentence != x.found %}<small>{{ x.sentence|wrapping }}</small>{% endif %}</div></li>{% endfor %}</ul>{% endif %}{% endmacro %}
+  {% if asked_here.rows %}<ol class="asked">{% for q in asked_here.rows %}<li>
+    <h3>{{ q.question|wrapping }}</h3>
+    {% if q.yourself %}<p>{{ verdict("check", "Check this one yourself") }}</p>{% endif %}
+    {% if q.answer.strip() %}<div class="copying">
+      {% if q.private %}<details class="hidden-answer"><summary>Show the private answer</summary>{{ answer_of(q) }}{{ checks_of(q) }}</details>{% else %}{{ answer_of(q) }}{% endif %}
+      <div class="actions">{{ count_line({"said": q.count.said, "tone": q.count.tone, "cut": q.count.cut, "cut_said": q.cut}) }}
+        <button type="button" class="copy" hidden><span><span class="before">{{ icon("copy") }}Copy</span><span class="after">{{ icon("pass") }}Copied</span></span></button><span class="unseen" role="status"></span></div></div>
+    {% if not q.private %}{{ checks_of(q) }}{% endif %}
+    {% else %}<p class="soft">No answer yet.{% if q.unit %} Limit: {{ q.most }} {{ q.unit }}.{% endif %}</p>{% endif %}
+    <details><summary aria-label="Edit question {{ loop.index }}">Edit</summary><form method="post" action="{{ at }}" data-once><input type="hidden" name="id" value="{{ q.id }}">{{ question_boxes(q) }}
+      <p class="actions"><button data-doing="Saving">{{ icon("pass") }}Save</button></p></form></details>
+    <details><summary aria-label="Delete question {{ loop.index }}">Delete</summary><form method="post" action="{{ at }}/{{ q.id }}/delete"><input type="hidden" name="sure" value="yes">
+      <p>The question and its answer are removed. This can't be undone.</p><p class="actions"><button class="danger">{{ icon("remove") }}Delete it</button></p></form></details></li>{% endfor %}</ol>
+  <p class="soft">Only warnings. Your answers are never changed, and never sent to an AI. A line break counts as 1; some forms count it as 2.</p>
+  {% else %}<p class="soft">Keep what the form asked and what you answered. The answers stay on this computer.</p>{% endif %}
+  <details id="questions-add"><summary>Add a question</summary><form method="post" action="{{ at }}" data-once>{{ question_boxes({}) }}
+    <p class="actions"><button data-doing="Saving">{{ icon("add") }}Add it</button></p></form></details>
+  <details><summary>Paste answers from AI chat</summary><form method="post" action="{{ at }}/paste" data-once>
+    <label class="field">The numbered list of answers <textarea name="text" rows="8"></textarea></label>
+    <p class="soft">Only the text inside each code block becomes an answer. You see what was found before anything is saved.</p>
+    <p class="actions"><button data-doing="Reading">{{ icon("paste") }}Split into answers</button></p></form></details>
+</section>

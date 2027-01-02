@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Score against a posting{% endblock %}
+{% block head %}{% if s.state == "working" %}<noscript><meta http-equiv="refresh" content="3"></noscript>
+{% endif %}{% endblock %}
+{% block main %}
+<div class="title"><div><h1>Your master against a posting</h1>{% if job.name %}<p class="soft">{{ job.name }}</p>{% endif %}</div>
+  {% if not r %}<p class="soft meta"><span id="seconds">{{ s.seconds }}</span> seconds</p>{% endif %}</div>
+{% if job.note %}<p class="notice" role="status">{{ job.note }}</p>{% endif %}
+{% if s.state == "failed" %}<section class="sheet failed" role="alert"><h2>This step stopped</h2><p>{{ job.error|linked }}</p></section>
+<form class="actions note" method="post" action="{{ job.url }}/retry" data-once><button class="primary" data-doing="Starting">Try again</button>
+  <a class="button" href="/score?from={{ job.id }}">{{ icon("back") }}Change the posting</a></form>{% endif %}
+{% if not r %}{% include "stages.html" %}{% else %}
+{% from "match.html" import beside, every, figure with context %}{% set b = r.to_dict() %}
+<p class="lead">{{ r.summary }}</p>
+<section class="scores" aria-label="Job match">
+  <div><h2>Job match</h2>{{ figure(b) }}
+    <p class="soft">The best a resume from this master can reach. Every bullet, project, skill and certification counts here, so a tailored resume of 1 or 2 pages can score lower.</p></div>
+  <div><h2>Parts</h2>{% for x in b.remarks %}<p class="soft">{{ x }}</p>{% endfor %}<ul class="tally">{% for p in r.parts %}<li><span>{{ p.name }}</span> <b>{{ p.earned|score }} / {{ p.max|score }}</b><small>{{ p.detail }}</small></li>{% endfor %}</ul></div>
+</section>
+{% include "reading.html" %}
+{{ beside(b) }}{{ every(b, true) }}
+{% if r.years_detail %}<details class="sheet"><summary>Years counted</summary><ul>{% for x in r.years_detail %}<li>{{ x|linked }}</li>{% endfor %}</ul></details>{% endif %}
+<p class="soft note">{{ scores_note }}</p>
+<p class="actions note"><a class="button" href="/score">{{ icon("back") }}Back to Score</a>
+  <a class="button" href="/score?from={{ job.id }}">Change the posting</a></p>
+{% endif %}
+{% endblock %}

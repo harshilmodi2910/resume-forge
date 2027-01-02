@@ -1,0 +1,8 @@
+{# The Writing check: what was found, in three groups. Needs: signs. #}
+{% from "icons.html" import verdict %}
+{% macro found_in(rows) %}<ul class="proof">{% for x in rows %}<li><div class="margin">{{ verdict({"leftover": "fail", "wording": "warn"}.get(x.group, ""), {"leftover": "Leftover", "wording": "Wording"}.get(x.group, "Note")) }}{% if x.where %}<small>{{ x.where }}</small>{% endif %}</div>
+    <div>{% if x.sentence %}<p>{{ x.sentence|wrapping }}</p><small>Found: <b>{{ x.found|wrapping }}</b></small>{% else %}<p>{{ x.found }}</p>{% endif %}</div></li>{% endfor %}</ul>{% endmacro %}
+{% macro writing_check(signs) %}<section class="sheet" aria-labelledby="signs"><h2 id="signs">Writing check</h2>
+  {% for group, name in (("leftover", "Leftovers"), ("wording", "AI wording"), ("note", "Notes")) %}{% set rows = signs|selectattr("group", "equalto", group)|list %}
+  {% if rows %}<h3>{{ name }}{% if group != "note" %} ({{ rows|length }}){% endif %}</h3>{{ found_in(rows) }}{% endif %}{% endfor %}
+  {% if signs %}<p class="soft">Only warnings. Your text is never changed by this check.</p>{% else %}<p>Nothing found.</p>{% endif %}</section>{% endmacro %}

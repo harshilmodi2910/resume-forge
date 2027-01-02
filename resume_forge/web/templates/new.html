@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "steps.html" import steps %}
+{% block title %}New application{% endblock %}
+{% block main %}
+{{ steps(1) }}
+<div class="title main"><div><h1>New application</h1><p class="soft">Your resume is matched to the posting, tailored, and checked against your master.</p></div></div>
+{% if job %}
+<p class="notice">{{ "In progress" if job.state == "working" else "Not finished" }}: <a href="{{ job.where() }}">{{ job.name }}</a></p>
+{% endif %}
+{% for c in chats[:5] %}<p class="notice">{{ "The answer is being checked" if c.answered_at else "Waiting for the answer" }}: <a href="/paste/{{ c.id }}">{{ c.role or "The open role" }}{% if c.company %}, {{ c.company }}{% endif %}</a></p>
+{% endfor %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if form.key_note %}<p class="notice" role="status">{{ form.key_note }}</p>{% endif %}
+{% if form.again %}<p class="notice">Re-tailoring run {{ form.again }} with your current master. It becomes a new run, and run {{ form.again }} stays as it is.</p>{% endif %}
+<form method="post" action="/new" enctype="multipart/form-data" data-once>
+{% if form.again %}<input type="hidden" name="again" value="{{ form.again }}">{% endif %}
+{% if master.status == "problem" %}
+<section class="sheet failed"><h2>Your master resume can't be used</h2><p>{{ master.problem|linked }}</p>
+  <p><a class="button primary" href="/master">Upload your resume</a></p></section>
+{% elif master.status == "convert" %}
+<section class="sheet"><h2>Your master resume is {{ "changed" if master.content else "not converted yet" }}</h2>
+  <p>This is what was read from {{ master.file }}. Check it before it is saved{{ " (the current version is kept as a backup)" if master.content }}.</p>
+  <pre class="log" tabindex="0" role="region" aria-label="What was read from your master resume">{{ master.summary }}</pre>
+  <p><label class="tick"><input type="checkbox" name="convert" value="{{ master.token }}">Save this as {{ master.json }} and use it</label></p></section>
+{% elif master.status == "edited" %}
+<section class="sheet"><h2>{{ master.file }} changed, but {{ master.json }} was edited by hand</h2>
+  <p>This application uses your edited version. To replace it, upload the file on the <a href="/master">Master page</a>.</p></section>
+{% endif %}
+<div class="ticks"><section class="sheet posting">
+  <label class="field jd">Job posting
+    <textarea name="jd" rows="19" maxlength="{{ longest }}" placeholder="Paste the whole posting here">{{ form.jd }}</textarea></label>
+  <div>
+    <label class="field">Or pick a text file (.txt) <input type="file" name="posting" accept=".txt,text/plain"></label>
+    <label class="field">Company <input name="company" value="{{ form.company }}" maxlength="120" autocomplete="off" aria-describedby="blank"></label>
+    <label class="field">Role <input name="role" value="{{ form.role }}" maxlength="120" autocomplete="off" aria-describedby="blank"></label>
+    <p class="soft" id="blank">Leave company or role empty to use the ones in the posting.</p>
+    {% include "where_boxes.html" %}
+  </div>
+  {% if now %}{% include "options.html" %}{% endif %}
+  <p class="go"><button data-doing="Starting" class="primary">Read the posting{{ icon("next") }}</button></p>
+</section></div>
+</form>
+{% endblock %}

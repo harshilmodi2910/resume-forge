@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "signs.html" import writing_check %}
+{% from "icons.html" import icon, standing, verdict %}
+{% from "steps.html" import steps %}
+{% block title %}Review{% endblock %}
+{% block body %} class="wide"{% endblock %}
+{% block main %}
+{{ steps(6, job) }}
+<div class="title"><div><h1>Review</h1><p class="soft">{{ job.name }}</p>
+  <div class="pills">{{ standing(r.status == "verified", r.added) }}</div></div>
+  {% if r.status == "verified" %}<ul class="summary">
+    <li>Truth check {{ verdict("pass", "Passed") }}</li>
+    {% if s.layer_a %}<li>Resume quality <b>{{ s.layer_a.score|score }}</b>{% if not s.layer_a.version %} <small>old scoring</small>{% endif %}</li>{% endif %}
+    {% if s.layer_b %}<li>Job match <b>{{ s.layer_b.score|score }}</b>{% if not s.layer_b.version %} <small>old scoring</small>{% endif %}{% for x in s.layer_b.cant_meet or [] %} {{ verdict("fail", "Can't meet: " ~ x|lower) }}{% endfor %}</li>{% endif %}
+    {% if s.layer_c %}<li>File check {{ verdict(s.layer_c.overall) }}</li>{% endif %}
+  </ul>{% endif %}</div>
+{% if r.status != "verified" %}{% include "gate.html" %}{% endif %}
+{% if pair %}{% include "versus.html" %}{% endif %}
+<div class="beside">
+<section class="sheet" aria-labelledby="changes">
+  <h2 id="changes">Changes from your master</h2>
+  <label class="tick"><input type="checkbox" id="only-changed" autocomplete="off">Only changed lines</label>
+  {% include "changes.html" %}
+</section>
+<section class="pdf" aria-label="The PDF">
+  {% for w, h in pages %}
+  <figure><img src="/runs/{{ r.id }}/pages/{{ loop.index }}" width="{{ w }}" height="{{ h }}" alt="Page {{ loop.index }} of {{ pages|length }} of your resume">
+    <figcaption>Page {{ loop.index }} of {{ pages|length }}</figcaption></figure>
+  {% else %}<p>The PDF could not be shown here. Download it in the next step to check it.</p>{% endfor %}
+</section>
+</div>
+{{ writing_check(signs) }}
+<p class="actions note"><a class="button" href="{{ job.url }}/skills">{{ icon("back") }}Back to Skills</a>
+  <a class="button primary" href="{{ job.url }}/messages">Continue to Cover letter{{ icon("next") }}</a>
+  <a class="button" href="{{ job.url }}/export">Skip to Export</a></p>
+<p class="soft">Other skills make a new run. This one stays in History.</p>
+{% endblock %}

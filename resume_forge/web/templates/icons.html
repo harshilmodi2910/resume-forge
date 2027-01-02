@@ -1,0 +1,66 @@
+{# resume-forge's own line icons: 20 px grid, 1.5 px stroke, round ends. Always next to a word, which only the header's menu hides from view. #}
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+{%- if name == "history" %}<path d="M3 4v4h4M3.6 8A7 7 0 1 1 3 11M10 6v4.5l3 2"/>
+{%- elif name == "letters" %}<path d="M3 5h14v10.5H3zM3.5 5.5L10 11l6.5-5.5"/>
+{%- elif name == "download" %}<path d="M10 3v10M6 9l4 4 4-4M3 17h14"/>
+{%- elif name == "back" %}<path d="M17 10H4M9 5l-5 5 5 5"/>
+{%- elif name == "filter" %}<path d="M3 5h14M6 10h8M8.5 15h3"/>
+{%- elif name == "system" %}<path d="M3 4h14v9.5H3zM10 13.5V17M6.5 17h7"/>
+{%- elif name == "light" %}<path d="M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10 2v2M10 16v2M2 10h2M16 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4"/>
+{%- elif name == "dark" %}<path d="M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9z"/>
+{%- elif name == "pass" %}<path d="M4 10.5l4 4 8-9"/>
+{%- elif name == "fail" %}<path d="M5 5l10 10M15 5L5 15"/>
+{%- elif name == "warn" %}<path d="M10 3l7.5 14h-15zM10 8v4M10 14v1"/>
+{%- elif name == "copy" %}<path d="M8.5 7h6A1.5 1.5 0 0 1 16 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 7 15.5v-7A1.5 1.5 0 0 1 8.5 7zM4 13V4.5A1.5 1.5 0 0 1 5.5 3H13"/>
+{%- elif name == "paste" %}<path d="M7.5 4H5.5A1.5 1.5 0 0 0 4 5.5v10A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-10A1.5 1.5 0 0 0 14.5 4h-2M7.5 2.5h5v3h-5zM10 8.5V14M7.5 11.5L10 14l2.5-2.5"/>
+{%- elif name == "lock" %}<path d="M5.5 9h9A1.5 1.5 0 0 1 16 10.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9zM7 9V6.5a3 3 0 0 1 6 0V9"/>
+{%- elif name == "next" %}<path d="M3 10h13M11 5l5 5-5 5"/>
+{%- elif name == "settings" %}<path d="M3 6h7M14 6h3M3 14h3M10 14h7M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+{%- elif name == "quit" %}<path d="M10 3v7M6 5.2a6.5 6.5 0 1 0 8 0"/>
+{%- elif name == "master" %}<path d="M5 2.5h7l3.5 3.5v11.5H5zM12 2.5V6h3.5M7.5 10h5.5M7.5 13.5h5.5"/>
+{%- elif name == "skills" %}<path d="M3 5.5l1.5 1.5L7.5 4M3 13.5L4.5 15l3-3M10.5 6H17M10.5 14H17"/>
+{%- elif name == "score" %}<path d="M4.4 15.5a7.5 7.5 0 1 1 11.2 0M10 11.5l3-4M10 10.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+{%- elif name == "up" %}<path d="M10 16V4M5 9l5-5 5 5"/>
+{%- elif name == "down" %}<path d="M10 4v12M5 11l5 5 5-5"/>
+{%- elif name == "remove" %}<path d="M4 5.5h12M8 5.5V3.5h4v2M5.5 5.5l.8 11h7.4l.8-11"/>
+{%- elif name == "drag" %}<path d="M7.5 5v.01M12.5 5v.01M7.5 10v.01M12.5 10v.01M7.5 15v.01M12.5 15v.01"/>
+{%- elif name == "more" %}<path d="M4.5 10v.01M10 10v.01M15.5 10v.01" stroke-width="2.5"/>
+{%- elif name == "add" %}<path d="M10 4v12M4 10h12"/>
+{%- endif %}</svg>
+{%- endmacro %}
+{# A score from 0 to 100, always beside its number. #}
+{% macro bar(value) %}<svg class="bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="4"/><rect class="fill" width="{{ value or 0 }}" height="4"/></svg>{% endmacro %}
+{# One block for each skill the posting asks for: proven in a line of the resume, only listed, or missing. #}
+{% macro blocks(terms, group="required", say=false) %}{% set mine = terms|selectattr("group", "equalto", group)|list %}{% if mine %}{% set missing = mine|selectattr("evidence", "equalto", "missing")|list|length %}{% set listed = mine|selectattr("evidence", "in", ("skills", "title"))|list|length %}{% set proven = mine|length - missing - listed %}
+{%- set words = proven ~ " proven" ~ (", " ~ listed ~ " only listed" if listed else "") ~ (", " ~ missing ~ " missing" if missing else "") %}<span class="blocks" role="img" aria-label="{{ group|capitalize }} skills: {{ words }}">{% for _ in range(proven) %}<i class="proven"></i>{% endfor %}{% for _ in range(listed) %}<i class="listed"></i>{% endfor %}{% for _ in range(missing) %}<i class="missing"></i>{% endfor %}</span>
+{%- if say %}<p class="soft">{{ group|capitalize }} skills: {{ words }}</p>{% endif %}{% endif %}{% endmacro %}
+{# Page 1 of a resume as a sheet of paper, its proof marked. x: from sheet_of in app.py. #}
+{% macro paper(x) %}<div class="stage"><div class="object"><img src="/runs/{{ x.id }}/pages/1" width="{{ x.w }}" height="{{ x.h }}" loading="lazy" alt="Page 1 of the resume for {{ x.role or "the open role" }}, with the proven skills marked"><svg viewBox="0 0 {{ x.w }} {{ x.h }}" aria-hidden="true">{% for a, b, w, h in x.marks %}<rect x="{{ a }}" y="{{ b }}" width="{{ w }}" height="{{ h }}"/>{% endfor %}</svg></div></div>{% endmacro %}
+{# The resume beside the list on History: ui.js asks for another one when a row is pointed at. #}
+{% macro beside(x) %}{{ paper(x) }}
+<p><b>{{ x.role or "The open role" }}</b><small>{{ x.company or "No company" }}{% if x.required %}. {{ x.proven }} of {{ x.required }} required skills proven{% endif %}</small></p>
+<p class="actions"><a href="/runs/{{ x.id }}">Open run</a><a href="/runs/{{ x.id }}/files/pdf">Download PDF</a></p>{% endmacro %}
+{# ".docx", or ".docx (unverified)" when the run's truth check failed: used by every file link. #}
+{% macro file_kind(kind, status) -%}.{{ kind }}{{ "" if status == "verified" else " (unverified)" }}{%- endmacro %}
+{% macro verdict(status, word=None) -%}
+<span class="verdict {{ status if status in ("pass", "warn", "fail") else "warn" if status == "check" else "" }}">
+{%- if status in ("pass", "warn", "fail") %}{{ icon(status) }}{% elif status == "check" %}{{ icon("warn") }}{% endif %}{{ (word or status)|capitalize }}</span>
+{%- endmacro %}
+{# One line that says something, and opens a list when it has one. tone: warn (amber), fail (red) or "" (plain). #}
+{% macro pill(tone, words, items=()) -%}
+{% if items %}<details class="pill{{ " " ~ tone if tone }}"><summary>{{ icon(tone) if tone }}{{ words }}</summary><ul>{% for x in items %}<li>{{ x }}</li>{% endfor %}</ul></details>
+{%- else %}<span class="pill{{ " " ~ tone if tone }}">{{ icon(tone) if tone }}{{ words }}</span>{% endif %}
+{%- endmacro %}
+{# The writing check in the History list: how many signs, red with a leftover. #}
+{% macro signs_pill(s) -%}
+{% if s and s.count %}{{ pill("fail" if s.red else "warn", s.count ~ " writing sign" ~ ("" if s.count == 1 else "s"), s.said) }}{% endif %}
+{%- endmacro %}
+{% macro over_pill(n) -%}
+{% if n %}{{ pill("fail", n ~ " answer" ~ ("" if n == 1 else "s") ~ " over the limit") }}{% endif %}
+{%- endmacro %}
+{# How a resume stands: Verified, or a red pill, and an amber one for skills the master does not have. #}
+{% macro standing(verified, added=(), look=0) -%}
+{% if verified %}{{ verdict("pass", "Verified") }}{% else %}{{ pill("fail", "Unverified" ~ (", " ~ look ~ " line" ~ ("" if look == 1 else "s") ~ " to check" if look else "")) }}{% endif %}
+{%- if added %} {{ pill("warn", added|length ~ " skill" ~ ("" if added|length == 1 else "s") ~ " added without proof", added) }}{% endif %}
+{%- endmacro %}

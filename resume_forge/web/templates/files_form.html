@@ -1,0 +1,29 @@
+{# The boxes of Just want file. Needs: form, longest, longest_letter, say (the button's words). #}
+<form class="write" method="post" action="/paste/files" data-once>
+  {% if form.earlier %}<input type="hidden" name="earlier" value="{{ form.earlier }}">{% endif %}
+  <fieldset class="pair"><legend>Who it is for</legend>
+    <label class="field">Company <input name="company" value="{{ form.company }}" maxlength="120" autocomplete="off"></label>
+    <label class="field">Role <input name="role" value="{{ form.role }}" maxlength="120" autocomplete="off"></label>
+    <label class="field all">Recipient's name (optional) <input name="to_name" value="{{ form.to_name }}" maxlength="120" autocomplete="off" aria-describedby="how-name">
+      <span id="how-name">Only for the cover letter. Without a name, it starts with Dear Hiring Manager.</span></label>
+    {% include "where_boxes.html" %}</fieldset>
+  <label class="field">Job posting
+    <textarea name="posting" rows="8" maxlength="{{ longest_posting }}" aria-describedby="how-posting">{{ form.posting }}</textarea></label>
+  <p class="soft" id="how-posting">Needed for the scores. Without it you still get the files.</p>
+  <label class="field">Resume
+    <textarea name="resume" rows="16" maxlength="{{ longest }}" aria-describedby="how-files">{{ form.resume }}</textarea></label>
+  <details><summary>The format</summary>
+    <pre tabindex="0" role="region" aria-label="The format">SKILLS
+Category: item, item
+EXPERIENCE
+Title | Employer | Location | Dates
+- bullet
+PROJECTS
+Name | label or tools | link
+- bullet</pre>
+    <p class="soft">SUMMARY can stand at the top. Two stars on both sides of a **term** make it bold. Text outside the sections is ignored.</p></details>
+  <label class="field">Cover letter
+    <textarea name="letter" rows="10" maxlength="{{ longest_letter }}" aria-describedby="how-files">{{ form.letter }}</textarea></label>
+  <p class="soft" id="how-files">Leave a box empty to make only the other file. Your contact header, certifications and education always come from your master, never from this text.</p>
+  <p class="actions"><button data-doing="Starting" class="primary">{{ say }}{{ icon("next") }}</button></p>
+</form>

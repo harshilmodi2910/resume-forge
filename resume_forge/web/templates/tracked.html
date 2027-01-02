@@ -1,0 +1,12 @@
+{# The row of a History entry in the Tracker, with what can be changed about it. Needs: owner. #}
+{% set a = tracked(owner) %}
+{% if a %}<section class="sheet" aria-labelledby="tracked"><h2 id="tracked">Tracker</h2>
+  {% if a.pending %}<p class="notice" role="status">{{ a.pending }}</p>{% endif %}
+  {% if a.date %}<p>{% if a.follow_up %}Follow up on <time>{{ a.follow_up|day }}</time>.{% else %}No follow-up date.{% endif %}{% if a.others %} {{ a.others }} other History entr{{ "y is" if a.others == 1 else "ies are" }} for the same application.{% endif %} <a href="/tracker">Open the Tracker</a></p>
+  {% else %}<p class="soft">It gets a row in the <a href="/tracker">Tracker</a> once its files are made.</p>{% endif %}
+  {% if a.link %}<p class="long"><a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.link }}</a></p>{% endif %}
+  <details><summary>{{ "Change" if a.link or a.location or a.source else "Add" }} the job link, source or location</summary>
+  <form class="where" method="post" action="/tracker/{{ a.id }}/details"><input type="hidden" name="next" value="{{ here }}">
+    {% with form = {"link": a.link, "source": a.picked, "location": a.location} %}{% include "where_boxes.html" %}{% endwith %}
+    <p class="actions"><button>Save</button></p></form></details>
+</section>{% endif %}

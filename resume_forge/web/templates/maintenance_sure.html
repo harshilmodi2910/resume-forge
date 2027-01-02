@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{{ "Restore" if b else "Clear" }}{% endblock %}
+{% block main %}
+{% if b %}
+<h1>Restore this backup?</h1>
+<p>It is from {{ b.made.strftime("%Y-%m-%d %H:%M") }} and holds {{ b.runs }} run{{ "" if b.runs == 1 else "s" }}. {% if now is none %}Your history now is damaged. It is kept as a separate file.{% else %}Your history now holds {{ now }} run{{ "" if now == 1 else "s" }}. It is backed up first, so you can go back.{% endif %}</p>
+<p>Files in your output folder stay as they are.{% if job %} {{ job.name }} is not finished; it stays open.{% endif %}</p>
+<form class="actions" method="post" action="/settings/maintenance/restore" data-once>
+  <input type="hidden" name="name" value="{{ b.name }}"><input type="hidden" name="sure" value="yes">
+  <a class="button primary" href="/settings/maintenance">{{ icon("back") }}Keep my history</a><button data-doing="Restoring">Restore it</button></form>
+{% else %}
+<h1>Delete {{ n }} saved answer{{ "" if n == 1 else "s" }}?</h1>
+<p>{{ name or "All steps" }}. The next identical request asks the AI again, which takes longer and can use your quota. History stays as it is.</p>
+<form class="actions" method="post" action="/settings/maintenance/cache" data-once>
+  <input type="hidden" name="step" value="{{ step }}"><input type="hidden" name="sure" value="{{ n }}">
+  <a class="button primary" href="/settings/maintenance">{{ icon("back") }}Keep them</a><button data-doing="Deleting">Delete {{ n }}</button></form>
+{% endif %}
+{% endblock %}

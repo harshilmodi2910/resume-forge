@@ -1,0 +1,59 @@
+.env
+*.key
+logs/
+output/
+master.json
+master.*.json
+*.docx
+!examples/*.docx
+*.pdf
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+~$*
+
+# The candidate's own settings (project names, categories). Commit config.example.yaml instead.
+config.yaml
+config.*.yaml
+!config.example.yaml
+
+# Job postings you save to tailor against (may hold recruiter names and links).
+jobs/
+
+# Cached AI answers (they hold your resume text). Clear with: python -m resume_forge cache clear
+cache/
+profile.yaml
+profile.*.yaml
+!profile.example.yaml
+
+# Your Answer bank: work authorization, salary and other private answers
+answers.yaml
+answers.*.yaml
+!answers.example.yaml
+
+# Settings of AI coding tools
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+.mcp.json
+.cursor/
+.cursorrules
+.aider*
+.github/copilot-instructions.md
+
+# Run history and master versions (holds your resume and job postings)
+history/
+# Backups of it, wherever the backup folder is
+history_backup_*.db*
+history_damaged_*.db
+history_*_version*.db
+history*.db*
+# Exported runs (hold the resume, posting and messages)
+*.zip
+
+# The application tracker: companies, links and your notes
+tracker/
+*.xlsx

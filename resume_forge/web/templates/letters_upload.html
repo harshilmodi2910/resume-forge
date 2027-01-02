@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Your uploaded resume{% endblock %}
+{% macro lines(n) %}{{ n }} line{{ "" if n == 1 else "s" }}{% endmacro %}
+{% block main %}
+<p><a class="back" href="{{ job.url }}/source">{{ icon("back") }}Choose another source</a></p>
+<div class="title"><div><h1>What matches your master</h1><p class="soft">{{ u.name|wrapping }}, for {{ job.name }}</p></div></div>
+<section class="sheet{{ " failed" if not u.used }}" aria-labelledby="used"><h2 id="used">{{ lines(u.used|length) }} can be used as proof</h2>
+  {% if u.used %}<ul>{% for x in u.used %}<li>{{ x }}</li>{% endfor %}</ul>
+  {% else %}<p>No bullet in this file is in your master, so it can't be a source. Choose another one.</p>{% endif %}</section>
+<section class="sheet" aria-labelledby="missing"><h2 id="missing">{{ lines(u.missing|length) }} not in your master</h2>
+  {% if u.missing %}<p>These can't be used as proof. If one is true, add it to your <a href="/master">master</a> first.</p>
+  <ul>{% for x in u.missing %}<li>{{ x }}</li>{% endfor %}</ul>{% else %}<p>Everything in this file is in your master.</p>{% endif %}</section>
+{% if u.known %}<details class="sheet"><summary>{{ lines(u.known|length) }} known, but no proof</summary>
+  <p>Headings, titles, skills, degrees and certifications that are on your master.</p><ul>{% for x in u.known %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}
+<form class="actions" method="post" action="{{ job.url }}/upload" data-once>
+  {% if u.used %}<button class="primary">Continue with {{ lines(u.used|length) }}{{ icon("next") }}</button>{% endif %}
+  <a class="button" href="{{ job.url }}/source">{{ icon("back") }}Choose another source</a></form>
+{% endblock %}

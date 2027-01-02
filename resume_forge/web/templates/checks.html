@@ -1,0 +1,6 @@
+{# One row per check: good or worth a look. rows: {"name", "ok", "said"}. #}
+{% from "icons.html" import verdict %}
+{% macro checks(rows) %}<ul class="proof">{% for c in rows %}<li><div class="margin">{{ verdict("pass" if c.ok else "warn", "Good" if c.ok else "Look") }}</div><div><b>{{ c.name }}:</b> {{ c.said }}</div></li>{% endfor %}</ul>{% endmacro %}
+{% macro pdf_check(rows) %}{% if rows %}<section class="sheet" aria-labelledby="pdf-check"><h2 id="pdf-check">PDF text check</h2>
+  {{ checks(rows) }}
+  <p class="soft">What a program reads in the finished PDF, beside the text of the letter.</p></section>{% endif %}{% endmacro %}

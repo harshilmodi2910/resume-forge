@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "signs.html" import found_in %}
+{% from "icons.html" import icon %}
+{% set heading = "Making the files again" if job.edit else "Making your files" if job.back.startswith("/paste/files") else "Making the cover letter" if job.back.startswith("/convert") else "Writing the " ~ job.name[0]|lower ~ job.name[1:] if not job.name.startswith("LinkedIn") else "Writing the " ~ job.name %}
+{% block title %}{{ heading }}{% endblock %}
+{% block head %}{% if s.state == "working" %}<noscript><meta http-equiv="refresh" content="3"></noscript>
+{% endif %}{% endblock %}
+{% block main %}
+<div class="title"><h1>{{ heading }}</h1><p class="soft meta"><span id="seconds">{{ s.seconds }}</span> seconds</p></div>
+{% if s.state == "failed" %}
+<section class="sheet failed" role="alert"><h2>This step stopped</h2><p>{{ job.error|linked }}</p></section>
+<form class="actions note" method="post" action="{{ job.url }}/retry" data-once>
+  <button class="primary" data-doing="Starting">Try again</button>
+  <a class="button" href="{{ job.back }}">{{ icon("back") }}{{ "Back to the text" if job.back.startswith(("/convert", "/paste/files")) else "Back to Cover letter" if job.base.startswith("/new/") else "Back to Letters and messages" }}</a>
+</form>
+{% endif %}
+{% if s.state == "asking" %}
+<section class="sheet failed" role="alert" aria-labelledby="left"><h2 id="left">This text still has leftovers</h2>
+  <p>They look like placeholders, or like something a chat left behind. No files are made yet.</p>
+  {{ found_in(job.left) }}
+  <div class="actions">{% if job.fix %}<form method="post" action="{{ job.url }}/fix" data-once><button class="primary" data-doing="Opening">{{ icon("back") }}Go back and fix</button></form>
+    {% else %}<a class="button primary" href="{{ job.back }}">{{ icon("back") }}Go back and fix</a>{% endif %}
+    <form method="post" action="{{ job.url }}/build" data-once><button data-doing="Starting">Build the files anyway{{ icon("next") }}</button></form></div></section>
+{% endif %}
+{% include "stages.html" %}
+{% if s.state == "working" %}<p class="soft">You can leave this page. {{ "The files appear" if job.back.startswith("/paste/files") else "The text appears" }} in History when it is done.</p>{% endif %}
+{% endblock %}

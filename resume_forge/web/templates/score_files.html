@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon, verdict %}
+{% block title %}File check{% endblock %}
+{% block main %}
+<div class="title"><div><h1>Your files</h1><p class="soft">{{ names|join(" and ") }}</p></div></div>
+<section class="sheet" aria-labelledby="checks"><h2 id="checks">File check {{ verdict(ats.overall) }}</h2>
+  <ul class="proof lost">{% for c in ats.checks %}
+  <li><div class="margin">{{ verdict(c.status) }}</div><div><h3>{{ c.name }}</h3><p>{{ c.detail }}</p></div></li>{% endfor %}</ul>
+  <p class="soft">{{ scores_note }}</p></section>
+{% if q %}{% include "quality.html" %}{% endif %}
+<p class="soft">The truth check is not done here: it needs a run, which compares the resume with your master.</p>
+<p class="actions note"><a class="button" href="/score">{{ icon("back") }}Back to Score</a></p>
+{% endblock %}

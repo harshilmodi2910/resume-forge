@@ -1,0 +1,19 @@
+{# For this application only: what the tailor command's options do. Closed until one is used. Needs: form, providers, now, tag_limit. #}
+<details class="options"{% if form.summary or form.tag or form.skip_improve or form.fresh or form.providers or form.again %} open{% endif %}><summary>Options</summary>
+  <p class="soft">For this application only. Your settings stay as they are.</p>
+  <div class="halves"><div>
+  <label class="field">Summary <select name="summary">{% for v, name in (("", "As in Settings (" ~ now.summary ~ ")"), ("on", "On"), ("off", "Off"), ("auto", "Auto: only if your master has one")) %}
+    <option value="{{ v }}"{% if v == (form.summary or "") %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  <label class="field">File name tag <input name="tag" value="{{ form.tag }}" maxlength="{{ tag_limit }}" autocomplete="off" aria-describedby="tag-why"></label>
+  <p class="soft" id="tag-why">Added to the file names, so an earlier resume for the same company is not replaced.{% if form.again %} Empty means "retailor".{% endif %}</p>
+  <label class="tick"><input type="checkbox" name="skip_improve" value="yes"{% if form.skip_improve %} checked{% endif %}>Skip Improve</label>
+  <fieldset><legend>Ask the AI again</legend>
+    {% for step, name in now.steps %}<label class="tick"><input type="checkbox" name="fresh" value="{{ step }}"{% if step in (form.fresh or []) %} checked{% endif %}>{{ name }}</label>
+    {% endfor %}<p class="soft">Instead of using its saved answer to the same question.</p></fieldset>
+  </div><div>
+  <fieldset><legend>AI provider for each step</legend>
+    {% for step, name in now.steps %}<label class="field">{{ name }} <select name="provider.{{ step }}" aria-describedby="now-{{ step }}"><option value="">As in Settings</option>
+      {% for p in now.providers %}<option value="{{ p.name }}"{% if p.name == (form.providers or {}).get(step) %} selected{% endif %}>{{ p.name }} ({{ p.model }})</option>{% endfor %}</select><small id="now-{{ step }}">In Settings: {{ now.roles[step]|join(", then ") }}</small></label>
+    {% endfor %}<p class="soft">A provider you pick here is used alone, without a fallback.</p></fieldset>
+  </div></div>
+</details>

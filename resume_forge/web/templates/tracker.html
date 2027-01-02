@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon, pill %}
+{% block title %}Tracker{% endblock %}
+{% block body %} class="wide roomy"{% endblock %}
+{# the first file with its whole name, and .pdf after it when that is the only difference #}
+{% macro files(found) %}{% for f in found %}<a class="file-link" href="{{ f.url }}"{% if not loop.first and f.name.rsplit(".", 1)[0] == found[0].name.rsplit(".", 1)[0] %} aria-label="{{ f.name }}">.{{ f.kind }}{% else %}>{{ f.name|wrapping }}{% endif %}</a>{% endfor %}{% endmacro %}
+{% block main %}
+{% set view = "tracker" %}{% include "history_views.html" %}
+<div class="title main"><div><h1>Tracker</h1><p class="soft" id="count">{{ count }}</p></div>
+  <div class="actions"><form method="post" action="/tracker/open"><button>{{ icon("next") }}Open in Excel</button></form>
+    <a class="button" href="/tracker/applications.xlsx">{{ icon("download") }}Download tracker</a>
+    <form method="post" action="/tracker/rebuild" data-once><button data-doing="Rebuilding">{{ icon("history") }}Rebuild tracker from History</button></form></div></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if rebuilt %}<p class="notice" role="status">The Excel file was made again from History. Your follow-up dates and notes are kept.</p>{% endif %}
+<p class="notice" role="status" id="tracker-said"{% if not said %} hidden{% endif %}>{{ said }}</p>
+{% if notices %}<section class="sheet" role="status"><h2>{{ icon("warn") }} From the Excel file</h2>
+  <ul>{% for n in notices %}<li>{{ n|wrapping }}</li>{% endfor %}</ul>
+  <form class="actions" method="post" action="/tracker/notices/close"><button>{{ icon("pass") }}Close this</button></form></section>{% endif %}
+{% if all %}
+<form class="fields" method="get" action="/tracker" data-once>
+  {% for k, v in order.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <label class="wide">Search <input type="search" name="q" value="{{ f.q }}"></label>
+  <label>Source <select name="source"><option value="">Any source</option>{% for x in sources %}<option{% if x == f.source %} selected{% endif %}>{{ x }}</option>{% endfor %}<option value="{{ NONE }}"{% if f.source == NONE %} selected{% endif %}>No source</option></select></label>
+  <label>Company <select name="company"><option value="">Any company</option>{% for x in companies %}<option{% if x == f.company %} selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  <label>Follow-up <select name="due"><option value="">Any follow-up</option>{% for k, name in DUE.items() %}<option value="{{ k }}"{% if k == f.due %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  <label>Applied <select name="applied"><option value="">Any time</option>{% for k, name in APPLIED.items() %}<option value="{{ k }}"{% if k == f.applied %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  <label>From <input type="date" name="since" value="{{ f.since }}"></label>
+  <label>To <input type="date" name="until" value="{{ f.until }}"></label>
+  <button data-doing="Filtering">{{ icon("filter") }}Filter</button>
+  {% if filtered %}<a class="clear" href="/tracker">Clear filters</a>{% endif %}
+</form>
+{% if filtered %}<p class="soft">{{ rows|length }} of {{ all }} shown</p>{% endif %}
+{% endif %}
+{% if rows %}
+<div class="tracker" tabindex="0" role="region" aria-label="The Tracker table">
+<table class="table runs" role="table" aria-label="Your applications">
+  <thead role="rowgroup"><tr role="row">{% for c in columns %}<th role="columnheader"{% if c.sorted %} aria-sort="{{ c.sorted }}"{% endif %}><a class="sort" href="{{ c.link }}">{{ c.name }}{% if c.sorted %}{{ icon("down" if c.sorted == "descending" else "up") }}{% endif %}</a></th>{% endfor %}</tr></thead>
+  <tbody role="rowgroup">
+  {% for a in rows %}{% set called = (a.role or "the open role") ~ (", " ~ a.company if a.company else "") %}
+  <tr role="row"{% if a.due %} class="due"{% endif %} data-id="{{ a.id }}">
+    <td role="cell" class="nowrap meta" data-label="Date"><time datetime="{{ a.date }}">{{ a.date|day }}</time></td>
+    <td role="cell" data-label="Company">{{ a.company or "No company" }}</td>
+    <td role="cell" data-label="Role"><a class="name" href="{{ a.url }}">{{ a.role or "The open role" }}</a></td>
+    <td role="cell" data-label="Location">{{ a.location }}</td>
+    <td role="cell" data-label="Job link">{% if a.link %}<a class="name" href="{{ a.link }}" target="_blank" rel="noopener noreferrer" title="{{ a.link }}">{{ a.link|site|wrapping }}</a>{% endif %}</td>
+    <td role="cell" data-label="Source">{{ a.source }}</td>
+    <td role="cell" class="files" data-label="Resume file">{{ files(a.resume) }}</td>
+    <td role="cell" class="files" data-label="Cover letter file">{{ files(a.letter) }}</td>
+    <td role="cell" data-label="Skills added without proof">{% if a.skills %}<div class="pills">{{ pill("warn", a.skills|length ~ " skill" ~ ("" if a.skills|length == 1 else "s"), a.skills) }}</div>{% endif %}</td>
+    <td role="cell" data-label="Answers">{% if a.answers %}<a class="name" href="{{ a.answers_url }}">{{ a.answers }} answer{{ "" if a.answers == 1 else "s" }}</a>{% endif %}</td>
+    <td role="cell" class="follow" data-label="Follow-up date"><form id="row-{{ a.id }}" method="post" action="/tracker/{{ a.id }}"><input type="hidden" name="next" value="{{ here }}">
+        <input type="hidden" name="was_follow_up" value="{{ a.follow_up }}"><input type="hidden" name="was_notes" value="{{ a.notes }}">
+        <input type="date" name="follow_up" value="{{ a.follow_up }}" min="2000-01-01" max="2100-12-31" autocomplete="off" aria-label="Follow-up date of {{ called }}"></form>
+      <span class="pill warn" data-due{% if not a.due %} hidden{% endif %}>{{ icon("warn") }}Follow-up due</span><small class="sign" role="status"></small></td>
+    <td role="cell" class="note-box" data-label="Notes"><textarea form="row-{{ a.id }}" name="notes" rows="2" maxlength="30000" autocomplete="off" aria-label="Notes on {{ called }}">
+{{ a.notes }}</textarea><small class="sign" role="status"></small><noscript><button form="row-{{ a.id }}">Save</button></noscript></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% elif all %}<p>Nothing matches this search and these filters.</p>
+{% else %}<section class="sheet empty"><h2>No applications yet</h2>
+  <p>Each job gets a row here when its files are made. Your follow-up dates and notes are kept with it.</p>
+  <p><a class="button primary" href="/new">{{ icon("add") }}New application</a></p></section>{% endif %}
+{% endblock %}

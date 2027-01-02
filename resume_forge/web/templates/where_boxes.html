@@ -1,0 +1,4 @@
+{# The boxes for the Tracker on a form that starts an application. Needs: form. #}
+<label class="field all">Job link (optional) <input name="link" value="{{ form.link }}" maxlength="2000" inputmode="url" autocomplete="off" spellcheck="false"></label>
+<div class="two all"><label class="field">Source <select name="source"><option value="">From the link</option>{% for x in link_sources %}<option{% if x == form.source %} selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+<label class="field">Location (optional) <input name="location" value="{{ form.location }}" maxlength="120" autocomplete="off"></label></div>

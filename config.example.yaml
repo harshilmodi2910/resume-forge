@@ -1,0 +1,260 @@
+# resume-forge settings (resume_forge_spec.md Section 2). The API key is never stored here.
+# Copy this file to config.yaml and put your own values in it. config.yaml is never committed;
+# the project names and categories below are made-up examples.
+llm:
+  providers:                        # any OpenAI-compatible endpoint; keys come from environment variables
+    gemini:
+      base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+      api_key_env: GEMINI_API_KEY
+      model: gemini-3.8-flash
+      timeout_seconds: 180          # Gemini can take longer than the default
+    gemini_backup:
+      base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+      api_key_env: GEMINI_API_KEY
+      model: gemini-3.6-flash       # Google counts 3.7-flash as 3.8-flash; this one has a daily limit of its own
+      timeout_seconds: 180
+    nemotron:
+      base_url: https://openrouter.ai/api/v1
+      api_key_env: OPENROUTER_API_KEY
+      model: nvidia/nemotron-3.5-super-vl:free
+    groq:                           # strict json_schema works on this model (checked 2026-12-20)
+      base_url: https://api.groq.com/openai/v1
+      api_key_env: GROQ_API_KEY
+      model: openai/gpt-oss-120b
+      reasoning_effort: low         # the default output cap was spent on reasoning, leaving no answer
+      max_tokens: 6000
+    qwen:                           # the same key; its limits are counted apart from groq's
+      base_url: https://api.groq.com/openai/v1
+      api_key_env: GROQ_API_KEY
+      model: qwen/qwen3.8-27b
+      max_tokens: 6000
+  roles:                            # per step: the first is the main provider, the rest are
+    extraction: [qwen, groq, gemini_backup, gemini, nemotron]    # fallbacks on rate limits or server errors
+    tailoring: [qwen, groq, gemini, gemini_backup, nemotron]
+    critic: [nemotron, groq, gemini]                # a model that wrote the draft is left out
+    improve: [qwen, groq, gemini, nemotron]         # the improvement loop; uses the tailoring providers unless set
+    messages: [qwen, groq, nemotron]                # cover letters and messages; the same
+  temperature: 0                    # defaults for every provider; a provider may override these
+  seed: 42                          # same input, same output (a provider that refuses it is sent none)
+  reasoning: on                     # OpenRouter reasoning tokens (other providers use their default)
+  reasoning_max_tokens: 4000
+  max_retries: 2
+  timeout_seconds: 120
+  step_timeout_seconds:             # per step, how long one provider may take before the next is asked
+    extraction: 75                  # reading the posting (replaces the providers' own limits above)
+    critic: 60                      # the second check
+    tailoring: 90                   # tailoring, and improve: and messages: unless they are set here
+  critic_pass: true
+  agents: messages                  # steps that work with tools and check their own draft (also: extraction, tailoring, improve);
+                                    # on: all four. off: one request per step
+  agent_max_turns: 8                # most requests in one agent's task (each turn sends the whole task again)
+
+cache: true                         # reuse AI answers for identical requests (cache/)
+cache_dir: cache
+
+summary: auto                       # auto | on | off
+
+experience_bullets:                 # exact count per job, by entry id
+  exp1: 5
+  exp2: 4
+  exp3: 3
+
+projects:
+  total: 6
+  required: ["Home Lab Project", "Team Policy Project"]
+  preferred: ["Security Assessment Project"]
+  rank_last: ["Practice Labs"]       # shown only if fewer than `total` other projects fit
+  max_bullets: 2
+
+skills:
+  max_categories: 8
+  always_keep_categories: ["Security Operations", "Governance & Compliance"]
+  min_items_kept_ratio: 0.7         # of items within the categories that are kept
+  max_lines: 9                      # printed lines of the whole Skills block (items the JD asks for are never cut for it)
+
+edit_policy:
+  min_similarity: 0.6               # reworded bullet vs master, word-level
+  max_new_words: 6                  # words in a rewrite that are not in the master bullet
+
+# Truth checks on every AI edit (spec 9.2). Edit these lists freely; matching ignores case
+# except where noted.
+truth:
+  # V19: a rewrite may use one of these only if its master line already has a word of the
+  # same family (reducing / reduced), so no result is ever invented.
+  outcome_words:
+    # the -ing endings banned as tacked-on benefits (rules.py ING_TAILS) ...
+    - ensuring
+    - improving
+    - enhancing
+    - increasing
+    - reducing
+    - enabling
+    - strengthening
+    - driving
+    - boosting
+    - minimizing
+    - maximizing
+    - optimizing
+    - facilitating
+    - contributing
+    - resulting
+    - allowing
+    - supporting
+    - promoting
+    - bolstering
+    - elevating
+    - delivering
+    - providing
+    # ... their past tenses ...
+    - ensured
+    - improved
+    - enhanced
+    - increased
+    - reduced
+    - enabled
+    - strengthened
+    - drove
+    - boosted
+    - minimized
+    - maximized
+    - optimized
+    - facilitated
+    - contributed
+    - resulted
+    - allowed
+    - supported
+    - promoted
+    - bolstered
+    - elevated
+    - delivered
+    - provided
+    # ... and other result words
+    - decreased
+    - led to
+    - saved
+    - cut
+    - achieved
+    - accelerated
+    - streamlined
+    # ... present tenses and more result words
+    - reduces
+    - improves
+    - ensures
+    - enhances
+    - increases
+    - decreases
+    - minimizes
+    - maximizes
+    - boosts
+    - strengthens
+    - enables
+    - results in
+    - saves
+    - cutting
+    - achieves
+    - delivers
+    - accelerates
+    - optimizes
+    - streamlines
+    - lowered
+    - lowering
+    - raised
+    - eliminated
+    - eliminating
+    - prevented
+    - preventing
+  # V4 and V5: names in one group mean the same thing, so the JD's exact term may replace
+  # the master's. Acronyms (no lowercase letters) only match with exact capitals.
+  aliases:
+    - [Active Directory, AD]
+    - [Microsoft Entra ID, Azure AD, Entra ID]
+    - [MITRE ATT&CK, ATT&CK]
+    - [NIST CSF, NIST Cybersecurity Framework]
+    - [Identity & Access Management, IAM, Identity and Access Management]
+    - [Multi-Factor Authentication, MFA]
+    - [SIEM, Security Information and Event Management]
+    - [Microsoft 365, M365, Office 365, Microsoft Office]
+    - [AWS, Amazon Web Services]
+    - [CI/CD, Continuous Integration/Continuous Deployment]
+    - [Incident Response, IR]
+  # Tool names that are also ordinary English words. They count as the tool only with
+  # exact capitals, so "go live" is never the Go language.
+  english_lookalikes: [Go, Rust, Swift, Excel, Spring]
+
+# Short names for project lines that are too long to fit on one line with their link
+# (spec 10.3), used only on overflow. Key: the project name as written in the master,
+# before any " | ".
+project_display_names:
+  "Team Policy Project: A Long Subtitle": "Team Policy Project"
+
+# Labels shown on project lines; these are never shortened during fitting (spec 10.3).
+project_labels:
+  "Team Policy Project: A Long Subtitle": "Graduate Team Project"
+
+output_dir: output/
+pdf_engine: word                    # word (default) | libreoffice
+word_timeout_seconds: 120           # stop the run if Word takes longer than this to start or make one file
+
+# Local files (not in the spec)
+master_file: master_resume.docx     # your master resume (.docx or .pdf); never committed
+master_json: master.json            # generated from master_file; never committed
+spec_file: resume_forge_spec.md     # Sections 6, 7, 8 and 9.1 are sent to the model
+logs_dir: logs
+max_pages: 2
+
+# Matching JD requirements to your skills (skill trimming and the report's three groups).
+# A category names a kind of skill a posting may ask for and the terms that count as it.
+# One way only: these never let the AI swap one term for another (truth.aliases do that).
+jd_match:
+  categories:
+    scripting languages: [Python, Bash, PowerShell]
+    query languages: [SQL]
+    server and network device hardening: [Linux Hardening, CIS Benchmarks]
+  # A specific name that proves a general one, one way only (Ubuntu proves Linux, not the reverse).
+  # Ubuntu and Kali already count for Linux; names here are added. Never used by truth checks.
+  # implies:
+  #   Linux: [Debian, RHEL]
+  # Words too broad to mean the posting names a skill when they stand alone ("digital assets").
+  broad_words: [digital, configuration, configurations]
+  # Certifications match only on the exact name or an alias. Common ones are built in; add others:
+  # certifications:
+  #   - [Example Certified Analyst, ECA]
+  # Basic protocols: bolded only when a bullet has no role-specific required skill to bold.
+  basic_terms: [DNS, DHCP, HTTP, HTTPS, TCP/IP, FTP, SMTP, SSH, LAN, VPN]
+
+# Pure-code scoring (v2 plan Section 5). Layer A points add up to 100; levels are minimum scores.
+# Honest improvement loop (v2 plan Section 6): runs only when Layer A is below target.
+# Never adds facts or skills; Layer C fails are only reported. --no-improve skips it.
+# Run history and master versions (git-ignored; holds your resume and job postings).
+history_file: history/history.db
+backup_dir: history/backups         # "Back up now" on the Maintenance page; the newest 10 are kept
+
+improve:
+  enabled: true
+  target: 85
+  max_rounds: 2
+  min_gain: 1             # stop when a round gains less than this many points
+
+# Cover letters and messages: word counts are aims, shown as style notes.
+messages:
+  cover_letter: [275, 375]
+  cold_email: [90, 140]
+  linkedin_message: [60, 100]
+  referral_ask: [80, 130]
+  follow_up: [40, 70]
+  connection_note: 300    # characters: it must stay under this, with the greeting, or it is UNVERIFIED
+  max_new_words: 3        # words in one sentence that its sources do not have (0 when it is about the company)
+
+scoring:
+  points: {impact: 45, wording: 35, range: 20}
+  levels: {strong: 90, good: 75}
+  max_file_mb: 2          # Layer C: each exported file must be at most this size
+
+# Layer B, job match: skills only. Years, degree and the like stand beside the number.
+# (The older names weights, evidence and bands are ignored.)
+match:
+  points: {required: 80, preferred: 20}
+  proof: {job: 1.0, project: 0.8, lab: 0.7, cert: 0.7, coursework: 0.5, title: 0.5, skills: 0.3}
+  levels: {strong: 75, good: 55, stretch: 35}
+# Your answers for the hard requirement checks (copy profile.example.yaml; git-ignored)
+profile_file: profile.yaml

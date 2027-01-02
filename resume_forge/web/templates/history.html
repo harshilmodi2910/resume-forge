@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "icons.html" import beside, blocks, file_kind, icon, standing, verdict, over_pill, signs_pill %}
+{# only the start of a long name is cut in a row, never the words that warn #}
+{% macro message_link(m, at) %}{% set chat, called = m.status == "converted", message_name(m) ~ (" to " ~ m.recipient if m.recipient else "") %}{% set mark = ", not source-checked" if chat else " (unverified)" if m.status == "unverified" else "" %}
+        {%- set name = called.split(mark)[0] if chat else called %}<a class="name" href="{{ at }}/messages/{{ m.id }}" title="{{ called }}">{{ name }}</a>{{ mark }}{% if m.sent_on %}, sent {{ m.sent_on }}{% endif %}{% endmacro %}
+{% macro messages_of(r, at) %}{% if r.messages|length == 1 %}<span class="one">{{ message_link(r.messages[0], at) }}</span>{% elif r.messages %}<details class="pill"><summary>{{ r.messages|length }} messages</summary><ul>{% for m in r.messages %}<li>{{ message_link(m, at) }}</li>{% endfor %}</ul></details>{% endif %}{% endmacro %}
+{% block main %}
+{% set first = rows|selectattr("run_status", "defined")|selectattr("run_status", "equalto", "verified")|first %}
+{% set top = sheet_of(first.id) if first else none %}
+<div class="title main"><div><h1>History</h1>{% if rows %}<p class="soft">{% if counts[0] %}{{ counts[0] }} run{{ "" if counts[0] == 1 else "s" }}{% endif %}{{ ("," if counts[2] else " and") ~ " " if counts[0] and counts[1] }}{% if counts[1] %}{{ counts[1] }} Letters entr{{ "y" if counts[1] == 1 else "ies" }}{% endif %}{% if counts[2] %}{{ " and " if counts[0] or counts[1] }}{{ counts[2] }} from Just want file{% endif %}{{ " found" if company or status or show }}, newest first</p>{% endif %}
+  {% if learning %}<p class="actions"><a class="button" href="/skills#learn">Skills to learn ({{ learning }})</a></p>{% endif %}</div>
+  {% set view = "list" %}{% include "history_views.html" %}</div>
+{% if deleted %}<p class="notice" role="status">Run {{ deleted }} was deleted.</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if rows or company or status or show %}
+<form class="fields" method="get" action="/" data-once>
+  <label>Company <input type="search" name="company" value="{{ company }}"></label>
+  <label>Status
+    <select name="status">
+      <option value="">Any status</option>
+      {% for s in statuses %}<option value="{{ s }}"{% if s == status %} selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Show
+    <select name="show">{% for k, name in (("", "Everything"), ("runs", "Runs only"), ("letters", "Letters only"), ("files", "Just want file only")) %}<option value="{{ k }}"{% if k == show %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  </label>
+  <button data-doing="Filtering">{{ icon("filter") }}Filter</button>
+  {% if company or status or show %}<a class="clear" href="/">Clear filters</a>{% endif %}
+</form>
+{% endif %}
+{% if rows %}
+<div{% if top %} class="list"{% endif %}><div class="ticks">
+<table class="table runs" role="table" aria-label="Everything you made">
+  <thead role="rowgroup"><tr role="row"><th role="columnheader">Status</th><th role="columnheader">Role and company</th><th role="columnheader" class="num">Quality</th>
+    <th role="columnheader" class="num">Job match</th><th role="columnheader">File check</th><th role="columnheader">Date</th><th role="columnheader">Files</th></tr></thead>
+  <tbody role="rowgroup">
+  {% for r in rows %}
+  {% if r.made %}
+  <tr role="row">
+    {% set new = r.not_scored is defined and r.not_scored is not none %}
+    <td role="cell" class="margin">{{ "Just want file" if new else "Files" }}</td>
+    <td role="cell" class="what"><a class="name" href="/paste/files/{{ r.id }}" title="{{ r.role }}">{{ r.role or "The open role" }}</a>
+      <span title="{{ r.company }}">{{ r.company or "No company" }}</span>
+      {% if new and r.look is not none or r.signs.count or r.over %}<div class="pills">{% if new and r.look is not none %}{{ standing(not r.look, r.added, r.look) }}{% endif %}{{ signs_pill(r.signs) }}{{ over_pill(r.over) }}</div>{% endif %}</td>
+    {% if new and r.has_quality is not none %}
+    <td role="cell" class="num" data-label="Quality"><b>{{ r.layer_a|score }}</b>{% if r.old_scoring %} <small>old scoring</small>{% endif %}</td>
+    <td role="cell" class="num" data-label="Job match"><b>{{ r.layer_b|score }}</b>{{ blocks(r.terms) }}{% if r.verdict %} <small>{{ r.verdict }}</small>{% endif %}{% for x in r.cant_meet or [] %} <small>{{ verdict("fail", "Can't meet: " ~ x|lower) }}</small>{% endfor %}</td>
+    <td role="cell" data-label="File check">{{ verdict(r.layer_c or "-") }}</td>
+    {% else %}
+    <td role="cell" class="unverified" colspan="3"><small>{{ "Not scored: " ~ r.not_scored.split(". ")[0] if new else files_mark }}</small></td>
+    {% endif %}
+    <td role="cell" class="nowrap meta" data-label="Date">{{ r.created_at[:10] }}</td>
+    {% set what = "resume" if "resume_docx" in r.kinds else "letter" %}
+    <td role="cell" class="files meta" data-label="Files"><span>{% for k in ("docx", "pdf") %}<a class="file-link" href="/paste/files/{{ r.id }}/files/{{ what }}_{{ k }}" aria-label="Download the {{ "resume" if what == "resume" else "cover letter" }} of files {{ r.id }} as .{{ k }}">.{{ k }}</a>
+      {% endfor %}</span>
+      <small>{{ "Resume and cover letter" if r.kinds|length == 4 else "Resume" if "resume_docx" in r.kinds else "Cover letter" }}{% if r.earlier_id %}, made again{% endif %}</small></td>
+  </tr>
+  {% elif r.source_name %}
+  <tr role="row">
+    <td role="cell" class="margin">Letters</td>
+    <td role="cell" class="what"><a class="name" href="/letters/{{ r.number }}/messages" title="{{ r.role }}">{{ r.role or "The open role" }}</a>
+      <span title="{{ r.company }}">{{ r.company or "No company" }}</span>
+      {% if r.messages %}<div class="pills">{{ messages_of(r, "/letters/" ~ r.number) }}{{ signs_pill(r.signs) }}{{ over_pill(r.over) }}</div>{% else %}<span class="soft">Nothing written yet</span>{% if r.signs.count or r.over %}<div class="pills">{{ signs_pill(r.signs) }}{{ over_pill(r.over) }}</div>{% endif %}{% endif %}</td>
+    <td role="cell" class="unverified" colspan="3"><small title="{{ r.source_name }}">From {{ r.source_name|wrapping }}</small></td>
+    <td role="cell" class="nowrap meta" data-label="Date">{{ r.created_at[:10] }}</td>
+    <td role="cell"></td>
+  </tr>
+  {% else %}
+  <tr role="row"{% if r.run_status == "verified" %} data-sheet="{{ r.id }}"{% endif %}>
+    <td role="cell" class="margin">{{ (r.app_status or "Not marked")|capitalize }}</td>
+    <td role="cell" class="what"><a class="name" href="/runs/{{ r.id }}" title="{{ r.role }}">{{ r.role or "Run " ~ r.id }}</a>
+      <span title="{{ r.company }}">{{ r.company or "No company" }}</span>
+      <span class="soft meta">Run {{ r.id }}{% if r.parent_id %}, from run {{ r.parent_id }}{% endif %}{% if r.chat %}, content from AI chat{% endif %}</span>
+      <div class="pills tagged">{{ standing(true, r.added) if r.run_status == "verified" }}{{ signs_pill(r.signs) }}{{ over_pill(r.over) }}{{ messages_of(r, "/runs/" ~ r.id) }}{% if r.tag %}<span class="tag">{{ r.tag }}</span>{% endif %}
+        <details><summary aria-label="{{ "Edit the" if r.tag else "Add a" }} tag of run {{ r.id }}">{{ "Edit" if r.tag else "Add" }} tag</summary>
+          <form method="post" action="/runs/{{ r.id }}/tag"><input type="hidden" name="next" value="{{ here }}">
+            <input name="tag" value="{{ r.tag or "" }}" maxlength="{{ max_tag }}" aria-label="Tag of run {{ r.id }}"{% if r.tag %} placeholder="Empty removes it"{% endif %}>
+            <button aria-label="Save the tag of run {{ r.id }}">Save</button></form></details></div></td>
+    {% if r.run_status == "verified" %}
+    <td role="cell" class="num" data-label="Quality"><b>{{ r.layer_a|score }}</b>{% if r.old_scoring %} <small>old scoring</small>{% endif %}</td>
+    <td role="cell" class="num" data-label="Job match"><b>{{ r.layer_b|score }}</b>{{ blocks(r.terms) }}{% if r.verdict %} <small>{{ r.verdict }}</small>{% endif %}{% for x in r.cant_meet or [] %} <small>{{ verdict("fail", "Can't meet: " ~ x|lower) }}</small>{% endfor %}</td>
+    <td role="cell" data-label="File check">{{ verdict(r.layer_c or "-") }}</td>
+    {% else %}
+    <td role="cell" class="unverified" colspan="3"><div class="pills">{{ standing(false, r.added) }}</div> <small>The truth check failed, so there are no scores.</small></td>
+    {% endif %}
+    <td role="cell" class="nowrap meta" data-label="Date">{{ r.created_at[:10] }}</td>
+    <td role="cell" class="nowrap files meta" data-label="Files">{% set un = "" if r.run_status == "verified" else "unverified " %}<span{% if un %} class="stack"{% endif %}><a class="file-link" href="/runs/{{ r.id }}/files/docx" aria-label="Download the {{ un }}Word file of run {{ r.id }}">{{ file_kind("docx", r.run_status) }}</a>
+      <a class="file-link" href="/runs/{{ r.id }}/files/pdf" aria-label="Download the {{ un }}PDF of run {{ r.id }}">{{ file_kind("pdf", r.run_status) }}</a></span></td>
+  </tr>
+  {% endif %}
+  {% endfor %}
+  </tbody>
+</table>
+</div>{% if top %}<aside class="beside-list" aria-label="The resume of a run" data-shown="{{ top.id }}">{{ beside(top) }}</aside>{% endif %}</div>
+{% elif company or status or show %}
+<p>Nothing matches these filters.{% if status and show != "runs" %} An application status belongs to a run, so letters and Just want file are left out.{% endif %}</p>
+{% else %}
+<div class="ticks">
+<section class="sheet empty">
+  <h2>No runs yet</h2>
+  <p>Tailor your resume to a job posting and the run appears here with its scores and files.</p>
+  <p><a class="button primary" href="/new">{{ icon("add") }}New application</a></p>
+</section>
+</div>
+{% endif %}
+{% endblock %}

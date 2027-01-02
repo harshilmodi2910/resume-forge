@@ -1,0 +1,7 @@
+{# A failed truth check and why. Needs: s. #}
+{% from "icons.html" import verdict %}
+<section class="sheet failed">
+  <h2>{{ verdict("fail", "Truth check failed") }}</h2>
+  <p>This resume has no scores. Do not send it until these are fixed:</p>
+  <ul>{% for f in (s.truth_gate or {}).failures or [] %}<li>{{ f|linked }}</li>{% endfor %}</ul>
+</section>

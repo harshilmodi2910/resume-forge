@@ -1,0 +1,21 @@
+# The Answer bank: answers you reuse on application forms. The Answers page of the site writes answers.yaml for you.
+# answers.yaml is git-ignored. Its answers are never sent to an AI, and never part of Copy for AI chat, a report or a log.
+fields:
+  total_years: {answer: "", note: ""}      # total professional years
+  security_years: {answer: "", note: ""}   # security or network years
+  python_years: {answer: "", note: ""}     # Python development years
+  start_date: {answer: "", note: ""}
+  notice: {answer: "", note: ""}
+  relocation: {answer: "", note: ""}
+  work_setup: {answer: "", note: ""}
+  linkedin: {answer: "", note: ""}
+  github: {answer: "", note: ""}
+  portfolio: {answer: "", note: ""}
+  # Private: the page keeps these hidden until you press Show
+  authorization: {answer: "", note: ""}
+  sponsorship: {answer: "", note: ""}
+  clearance: {answer: "", note: ""}
+  salary: {answer: "", note: ""}
+  voluntary: {answer: "", note: ""}
+# Your own extra answers: {label: ..., answer: ..., note: ..., private: true or false}
+extra: []

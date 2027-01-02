@@ -1,0 +1,6 @@
+{% from "icons.html" import pill %}
+{# The cover letters and messages of one run. #}
+<ul class="proof">{% for m in messages %}<li><div class="margin"><time>{{ m.created_at[:10] }}</time></div>
+  <div class="file"><span><a class="name" href="{{ base }}/messages/{{ m.id }}">{{ message_name(m) }}{% if m.recipient %} to {{ m.recipient }}{% endif %}</a>
+    {% if m.sent_on %}<small>Sent <time>{{ m.sent_on }}</time></small>{% endif %}{% if m.draft and not m.draft.pasted and made_in_chat([m.draft.provider]) %}<small>Content from AI chat</small>{% endif %}</span>
+    {% if m.status == "unverified" %}{{ pill("fail", "Unverified") }}{% endif %}</div></li>{% endfor %}</ul>

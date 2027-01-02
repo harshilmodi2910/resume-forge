@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}{{ "Stopped" if stopped else "Quit" }}{% endblock %}
+{% block main %}
+{% if stopped %}
+<h1>resume-forge has stopped</h1>
+<p>You can close this tab. {% if shortcut %}Start it again with the desktop shortcut.{% else %}Start it again the way you started it this time.{% endif %}</p>
+{% if not shortcut %}<p class="soft">Then press Create desktop shortcut in Settings, and next time a double-click is enough.</p>{% endif %}
+{% if working %}<p>The current step is ending first, so Word closes properly. This takes up to a few minutes and needs nothing from you.</p>{% endif %}
+{% else %}
+<h1>Quit resume-forge?</h1>
+<p><a href="{{ job.where() }}">{{ job.name }}</a> is {{ "still working" if job.state == "working" else "not finished" }}. If you quit now, it is lost. Finished runs stay in History.</p>
+<form class="actions" method="post" action="/quit">
+  <input type="hidden" name="sure" value="yes">
+  <a class="button primary" href="{{ job.where() }}">{{ icon("back") }}Go back to it</a>
+  <button>{{ icon("quit") }}Quit anyway</button>
+</form>
+{% endif %}
+{% endblock %}

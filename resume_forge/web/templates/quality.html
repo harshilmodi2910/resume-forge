@@ -1,0 +1,13 @@
+{# Resume quality without a run, and where its points were lost. Needs: q, places, bullets. #}
+{% from "icons.html" import bar %}
+<section class="scores" aria-label="Resume quality">
+  <div><h2>Resume quality</h2>{% if q.score is none %}<p class="figure word">No number</p><p>{{ q.band }}</p>{% else %}<p class="figure">{{ q.score|score }} <small>{{ q.band }}</small></p>{{ bar(q.score) }}{% endif %}
+    <p class="soft">{{ bullets }} bullet{{ "" if bullets == 1 else "s" }} scored</p></div>
+  {% if q.categories %}<div><h2>Parts</h2><ul class="tally">{% for c in q.categories %}<li><span>{{ c.name }}</span> <b>{{ c.score|score }} / {{ c.max|score }}</b></li>{% endfor %}</ul></div>{% endif %}
+</section>
+{% if places %}<details class="sheet"><summary>Where points were lost ({{ places|length }})</summary>
+  <p class="soft">Each rule can take only so many points. Once it has, further bullets with the same problem are not listed.</p>
+  <ul class="proof lost">{% for p in places %}
+  <li><div class="margin"><span>-{{ p.points|score }}</span></div><div><h3>{{ p.title|plain }}</h3>{% if p.text %}<p>{{ p.text }}</p>{% endif %}
+    <ul>{% for r in p.reasons %}<li>{{ r[0]|upper }}{{ r[1:] }}</li>{% endfor %}</ul></div></li>{% endfor %}</ul></details>
+{% else %}<p>No points were lost.</p>{% endif %}

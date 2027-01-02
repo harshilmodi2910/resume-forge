@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon, verdict %}
+{% block title %}Maintenance{% endblock %}
+{% block main %}
+<p><a class="back" href="/settings">{{ icon("back") }}Settings</a></p>
+<div class="title"><h1>Maintenance</h1></div>
+{% if saved == "no" %}<p class="notice" role="status">Nothing was changed.</p>
+{% elif saved %}<p class="notice" role="status">Saved.{% if kept %} The previous settings file is kept as {{ kept }}.{% endif %}</p>{% endif %}
+{% if done %}<p class="notice" role="status">{{ done }}</p>{% endif %}
+{% if error or f.errors %}<p class="error" role="alert">{{ error or f.errors[""] or "Nothing was saved. Fix the marked box." }}</p>{% endif %}
+<section class="sheet" aria-labelledby="backups"><h2 id="backups">History backups</h2>
+  <p class="soft">A copy of your runs, resume versions and messages. The newest {{ keep }} are kept, and older ones made here are removed. Other files in the folder are never touched.</p>
+  <form method="post" action="/settings/maintenance/backup" data-once><button data-doing="Backing up" class="primary">Back up now</button></form>
+  {% if backups %}<ul class="proof">{% for b in backups %}
+  <li><div class="margin"><span>{{ b.made.strftime("%Y-%m-%d") }}<br>{{ b.made.strftime("%H:%M") }}</span></div>
+    <div class="provider"><div>{% if b.problem %}{{ verdict("fail", "Can't be used") }}<small>{{ b.problem }}</small>
+      {% else %}<b>{{ b.runs }} run{{ "" if b.runs == 1 else "s" }}</b>, {{ b.size|size }}{% endif %}<small>{{ b.name }}{% if b.before_update %}. Made before an update, never removed{% endif %}</small></div>
+      {% if not b.problem %}<form method="post" action="/settings/maintenance/restore"><input type="hidden" name="name" value="{{ b.name }}">
+        <button aria-label="Restore the backup of {{ b.made.strftime("%Y-%m-%d %H:%M") }}">Restore</button></form>{% endif %}</div></li>{% endfor %}</ul>
+  {% else %}<p>There are no backups in this folder yet.</p>{% endif %}
+  <form class="settings folder" method="post" action="/settings/maintenance" data-once>
+    <input type="hidden" name="token" value="{{ f.token }}">
+    {% set x = f.groups[0][2][0] %}<label class="field">Backup folder <input name="{{ x.name }}" value="{{ f.text(x) }}" autocomplete="off" spellcheck="false"{% if f.errors[x.name] %} aria-invalid="true"{% endif %} aria-describedby="folder">
+      <span id="folder">{% if f.errors[x.name] %}<span class="error">{{ f.errors[x.name] }}</span>{% else %}{{ x.hint }}. Changing it does not move older backups.{% endif %}</span></label>
+    <button data-doing="Saving">Save folder</button></form>
+  {% if cloud %}<p class="cloud"><span class="verdict warn">{{ icon("warn") }}This folder is inside OneDrive.</span> Backups in it are copied to the cloud, and they hold your resume. You can still use it.</p>{% endif %}
+</section>
+<section class="sheet" aria-labelledby="cache"><h2 id="cache">Saved AI answers</h2>
+  {% set total = cached|sum(attribute=2) %}
+  <p>{{ total }} saved answer{{ "" if total == 1 else "s" }}. They make an identical request free and instant. Runs in History don't need them.</p>
+  {% if total %}<ul class="proof">{% for step, name, n in cached if n %}
+  <li><div class="margin"><span>{{ n }} answer{{ "" if n == 1 else "s" }}</span></div><div class="provider"><div>{{ name }}</div>
+    <form method="post" action="/settings/maintenance/cache"><input type="hidden" name="step" value="{{ step }}"><button aria-label="Clear {{ name }}">Clear</button></form></div></li>{% endfor %}</ul>
+  <form method="post" action="/settings/maintenance/cache"><input type="hidden" name="step" value=""><button>Clear all {{ total }}</button></form>{% endif %}
+</section>
+<section class="sheet" aria-labelledby="logs"><h2 id="logs">Recent logs</h2>
+  <p>Logs contain your resume text, so take care before you share one. They are read only here.</p>
+  {% if logs %}<details><summary>Show the newest {{ logs|length }}</summary><ul class="plain">{% for l in logs %}
+    <li><a class="name" href="/settings/maintenance/logs/{{ l.name }}">{{ l.name }}</a><small>{{ l.made.strftime("%Y-%m-%d %H:%M") }}, {{ l.size|size }}</small></li>{% endfor %}</ul></details>
+  {% else %}<p class="soft">There are no logs yet.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Log{% endblock %}
+{% block main %}
+<p><a class="back" href="/settings/maintenance">{{ icon("back") }}Maintenance</a></p>
+<div class="title"><h1>Log</h1></div>
+<p class="soft long">{{ name }}. It contains your resume text, so take care before you share it.{% if cut %} Only the end is shown, because it is long.{% endif %}</p>
+<section class="sheet"><pre>{{ text }}</pre></section>
+{% endblock %}

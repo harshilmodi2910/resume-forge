@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "steps.html" import steps %}
+{% block title %}{{ "Cover letter" if job else "Letters and messages" }}{% endblock %}
+{% block main %}
+{% if job %}{{ steps(7, job) }}{% elif letter %}<p><a class="back" href="/letters">{{ icon("back") }}Letters</a></p>{% else %}<p><a class="back" href="{{ base }}">{{ icon("back") }}Run {{ r.id }}</a></p>{% endif %}
+<div class="title"><div><h1>{{ "Cover letter" if job else "Letters and messages" }}</h1><p class="soft">{{ r.role or "The open role" }}{% if r.company %}, {{ r.company }}{% endif %}{% if letter %}. From {% if r.run_id %}<a href="/runs/{{ r.run_id }}">{{ r.source_name|wrapping }}</a>{% else %}{{ r.source_name|wrapping }}{% endif %}{% endif %}</p>
+  {% if runs %}<p class="soft">Tailored for this posting: {% for x in runs %}<a href="/runs/{{ x.id }}">run {{ x.id }}</a>{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}</div></div>
+{% if choice %}<div class="columns even choice">
+<section class="sheet" aria-labelledby="by-ai"><h2 id="by-ai">resume-forge cover letter</h2>
+  {% if r.status == "verified" %}<p>Your AI provider writes it, and every sentence is checked against your resume.</p>
+  <p class="actions"><a class="button primary" href="{{ base }}/messages?write=cover_letter">Write it here{{ icon("next") }}</a></p>
+  {% else %}<p>Not possible from this resume, because it did not pass its checks.</p>{% endif %}</section>
+<section class="sheet" aria-labelledby="by-you"><h2 id="by-you">Bring your own cover letter</h2>
+  <p>Copy one request into a chat of yours, then paste the letter. No AI is asked from here, and the letter is not source-checked.</p>
+  <p class="actions"><a class="button primary" href="{{ base }}/own-letter">Bring your own{{ icon("next") }}</a></p></section></div>
+<p class="actions note"><a href="{{ job.url }}/export">Skip cover letter</a></p>
+{% elif job %}<p><a class="back" href="{{ base }}/messages">{{ icon("back") }}Other ways to add a cover letter</a></p>{% endif %}
+{% if r.status != "verified" %}
+<section class="sheet failed"><h2>No messages from this resume</h2>
+  <p>It did not pass its checks, so nothing it says is used in a letter or message. Fix the cause and tailor again.</p></section>
+{% else %}
+{% if messages %}<section class="sheet" aria-labelledby="written"><h2 id="written">{{ "Written so far" if letter else "Written for this run" }}</h2>{% include "message_list.html" %}</section>{% endif %}
+{% if working %}<p class="notice">Being written: <a href="{{ working.where() }}">{{ working.name }}</a></p>{% endif %}
+{% macro proven(found) %}<ul class="proof">{% for m in found %}<li><div class="margin"><span>{{ m.group|capitalize }}</span></div>
+    <div><p>{{ m.requirement }}</p><small>{{ {"cert": "Certification", "job": "Job", "project": "Project", "lab": "Lab", "coursework": "Coursework"}[m.kind] }}{% if m.kind != "cert" %}, {{ m.label }}{% endif %}: {{ m.text }}</small>
+      {% if m.via %}<small>Matched via {{ m.via }}</small>{% endif %}{% if m.more %}<small>Also: {{ m.more[1] }}</small>{% endif %}</div></li>{% endfor %}</ul>{% endmacro %}
+{% if choice %}<h2 class="part">Short messages</h2>{% endif %}
+<section class="sheet" aria-labelledby="strongest"><h2 id="strongest">Strongest matches the AI will get</h2>
+  {% if matches %}{% if not choice %}<h3>For a cover letter</h3>
+  {{ proven(for_letter) }}
+  {% if for_letter|length == 1 %}<p>Only one strong match with this posting was found, so a cover letter may not be worth sending. One you write anyway will be shorter.</p>{% endif %}
+  <h3>For the other types</h3>{% endif %}
+  {{ proven(matches) }}
+  <p class="soft">A follow-up gets one that the earlier message did not use.</p>
+  {% else %}<p>No strong match with this posting was found, so a letter or message may not be worth sending. One you write anyway uses only your degrees and certifications.</p>{% endif %}</section>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="write" method="post" action="{{ base }}/messages" data-once>
+<div class="ticks"><section class="sheet">
+  <label class="field">Type <select name="kind">{% for k, name in message_kinds.items() if not choice or k != "cover_letter" %}<option value="{{ k }}"{% if k == form.kind %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+  {% if messages %}<label class="field earlier">Follows <select name="earlier"><option value="">No earlier message</option>
+    {% for m in messages if m.kind != "cover_letter" %}<option value="{{ m.id }}"{% if m.id|string == form.earlier %} selected{% endif %}>{{ message_kinds[m.kind] }}{% if m.recipient %} to {{ m.recipient }}{% endif %}, {{ "sent " ~ m.sent_on if m.sent_on else "not marked as sent" }}</option>{% endfor %}</select></label>{% endif %}
+  <p class="soft">Every box is optional. Empty boxes mean the text only connects your experience to the job, and says nothing about the company.</p>
+  {% for name in ("why_company", "why_role", "anything") %}<label class="field">{{ boxes[name] }}
+    <textarea name="{{ name }}" rows="3" maxlength="2000">{{ form[name] }}</textarea></label>
+  {% endfor %}
+  <fieldset class="pair"><legend>Who it goes to</legend>
+    <label class="field">Recipient's name <input name="to_name" value="{{ form.to_name }}" maxlength="120" autocomplete="off"></label>
+    <label class="field">Recipient's title <input name="to_role" value="{{ form.to_role }}" maxlength="120" autocomplete="off"></label>
+    <label class="field all">How you know them <input name="how" value="{{ form.how }}" maxlength="300" autocomplete="off" aria-describedby="hint">
+      <span id="hint">Short facts only, like recruiter or met at a job fair.</span></label>
+  </fieldset>
+  <p class="soft">Sent to your AI provider: the matches above with your degrees and certifications, the company, the role, and your boxes except the name.{% if not choice %} For a cover letter, also the requirements and duties read from the posting, and only the first three boxes.{% endif %} Names of people, your employers, your contact details, your profile and the posting's text stay on this computer.</p>
+  {% if not choice %}<p class="soft">In a cover letter, code adds one sentence on where you can work when the posting's place makes it useful. It comes from your <a href="/settings/profile">profile</a>, and is left out if "Anything else" already covers it.</p>{% endif %}
+  <p class="soft">You can name your employers in the boxes. Each is sent as a placeholder, like [job 1], and the real name goes back in here. Write it as on your resume: a short form or a nickname is not recognized.</p>
+  {% if letter and has_questions %}<label class="tick"><input type="checkbox" name="with_questions" value="yes"><span>Add my application questions to Copy for AI chat <small>Only the questions and their limits. Private ones are left out.</small></span></label>{% endif %}
+  {% if letter %}<p class="soft">Copy for AI chat copies one text for an AI chat. Windows can sync copied text to your Microsoft account, if you turned that on in its clipboard settings.</p>
+  {% set resume = false %}{% include "chat_copy.html" %}{% endif %}
+  <p class="actions"><button data-doing="Starting" class="primary">Write it{{ icon("next") }}</button>
+    {% if letter %}<button data-doing="Copying" formaction="{{ base }}/copy" data-copies>{{ icon("copy") }}Copy for AI chat (cover letter only)</button>{% endif %}</p>
+</section></div>
+</form>
+{% endif %}
+{% if letter %}{% with owner = r.id %}{% include "questions.html" %}{% endwith %}
+{% with owner = r.id %}{% include "tracked.html" %}{% endwith %}
+<details class="sheet"><summary>Delete this Letters entry</summary>
+  <form method="post" action="{{ base }}/delete"><input type="hidden" name="sure" value="yes">
+    <p>It is removed from History with {{ "its messages, " if messages }}any text copied for an AI chat, your application answers, the lines used{{ "" if runs else " and the posting, unless something else uses it" }}. Copies in the output folder stay. This can't be undone.</p>{% set a = tracked(r.id) %}{% if a and a.date %}
+    <p>{{ "Its row in the Tracker stays, because other History entries are in it." if a.others else "Its row in the Tracker goes too, with its follow-up date and notes." }}</p>{% endif %}
+    <button class="danger">Delete it</button></form></details>{% endif %}
+{% if job %}<p class="actions"><a class="button" href="{{ job.url }}/review">{{ icon("back") }}Back to Review</a>
+  <a class="button" href="{{ job.url }}/export">Continue to Export{{ icon("next") }}</a></p>{% endif %}
+{% endblock %}
